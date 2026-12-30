@@ -50,35 +50,33 @@
     for (var e3 = 0, n2 = Array(a2); e3 < a2; e3++) n2[e3] = r2[e3];
     return n2;
   }
-  function _arrayWithHoles(r2) {
-    if (Array.isArray(r2)) return r2;
-  }
   function _iterableToArrayLimit(r2, l6) {
     var t4 = null == r2 ? null : "undefined" != typeof Symbol && r2[Symbol.iterator] || r2["@@iterator"];
+    if (Array.isArray(r2) && (null == t4 || t4 === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t4 === []["@@iterator"])) return r2;
     if (null != t4) {
-      var e3, n2, i4, u2, a2 = [], f3 = true, o3 = false;
+      var e3, n2, i4, a2, o3 = [], u2 = true, f3 = false;
       try {
         if (i4 = (t4 = t4.call(r2)).next, 0 === l6) {
           if (Object(t4) !== t4) return;
-          f3 = false;
-        } else for (; !(f3 = (e3 = i4.call(t4)).done) && (a2.push(e3.value), a2.length !== l6); f3 = true) ;
+          u2 = false;
+        } else for (; !(u2 = (e3 = i4.call(t4)).done) && (o3.push(e3.value), o3.length !== l6); u2 = true) ;
       } catch (r3) {
-        o3 = true, n2 = r3;
+        f3 = true, n2 = r3;
       } finally {
         try {
-          if (!f3 && null != t4.return && (u2 = t4.return(), Object(u2) !== u2)) return;
+          if (!u2 && null != (a2 = t4.return) && (a2 = a2.call(t4), Object(a2) !== a2)) return;
         } finally {
-          if (o3) throw n2;
+          if (f3) throw n2;
         }
       }
-      return a2;
+      return o3;
     }
   }
   function _nonIterableRest() {
     throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
   }
   function _slicedToArray(r2, e3) {
-    return _arrayWithHoles(r2) || _iterableToArrayLimit(r2, e3) || _unsupportedIterableToArray(r2, e3) || _nonIterableRest();
+    return _iterableToArrayLimit(r2, e3) || _unsupportedIterableToArray(r2, e3) || _nonIterableRest();
   }
   function _unsupportedIterableToArray(r2, a2) {
     if (r2) {
@@ -127,52 +125,50 @@
   }
   function unapply(func) {
     return function(thisArg) {
-      if (thisArg instanceof RegExp) thisArg.lastIndex = 0;
-      for (var _len3 = arguments.length, args = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) args[_key3 - 1] = arguments[_key3];
+      for (var _len = arguments.length, args = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) args[_key - 1] = arguments[_key];
       return apply(func, thisArg, args);
     };
   }
   function unconstruct(Func) {
     return function() {
-      for (var _len4 = arguments.length, args = new Array(_len4), _key4 = 0; _key4 < _len4; _key4++) args[_key4] = arguments[_key4];
+      for (var _len2 = arguments.length, args = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) args[_key2] = arguments[_key2];
       return construct(Func, args);
     };
   }
   function addToSet(set5, array4) {
     let transformCaseFunc = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : stringToLowerCase;
-    if (setPrototypeOf) setPrototypeOf(set5, null);
+    setPrototypeOf(set5, null);
     if (!arrayIsArray(array4)) return set5;
     let l6 = array4.length;
     while (l6--) {
-      let element3 = array4[l6];
-      if (typeof element3 === "string") {
-        const lcElement = transformCaseFunc(element3);
-        if (lcElement !== element3) {
-          if (!isFrozen(array4)) array4[l6] = lcElement;
-          element3 = lcElement;
-        }
-      }
-      set5[element3] = true;
+      const element3 = array4[l6];
+      set5[typeof element3 === "string" ? transformCaseFunc(element3) : element3] = true;
     }
     return set5;
   }
   function cleanArray(array4) {
-    for (let index = 0; index < array4.length; index++) if (!objectHasOwnProperty(array4, index)) array4[index] = null;
-    return array4;
+    const copy5 = [];
+    for (let index = 0; index < array4.length; index++) copy5[index] = objectHasOwnProperty(array4, index) ? array4[index] : null;
+    return copy5;
   }
   function clone(object3) {
     const newObject = create(null);
-    for (const _ref2 of entries(object3)) {
-      var _ref3 = _slicedToArray(_ref2, 2);
-      const property3 = _ref3[0];
-      const value2 = _ref3[1];
-      if (objectHasOwnProperty(object3, property3)) {
-        if (arrayIsArray(value2)) newObject[property3] = cleanArray(value2);
-        else if (value2 && typeof value2 === "object" && value2.constructor === Object) newObject[property3] = clone(value2);
-        else newObject[property3] = value2;
-      }
+    for (const _ref of entries(object3)) {
+      var _ref2 = _slicedToArray(_ref, 2);
+      const property3 = _ref2[0];
+      const value2 = _ref2[1];
+      if (arrayIsArray(value2)) newObject[property3] = cleanArray(value2);
+      else if (value2 && typeof value2 === "object" && value2.constructor === Object) newObject[property3] = clone(value2);
+      else newObject[property3] = value2;
     }
     return newObject;
+  }
+  function cloneSet(set5) {
+    const newSet = create(null);
+    const keys3 = objectKeys(set5);
+    let l6 = keys3.length;
+    while (l6--) newSet[keys3[l6]] = set5[keys3[l6]];
+    return newSet;
   }
   function stringifyValue(value2) {
     switch (typeof value2) {
@@ -217,7 +213,16 @@
     }
     return fallbackValue;
   }
+  function lookupAccessor(object3, prop) {
+    while (object3 !== null) {
+      const desc = getOwnPropertyDescriptor(object3, prop);
+      if (desc) return desc.get ? unapply(desc.get) : null;
+      object3 = getPrototypeOf(object3);
+    }
+    return null;
+  }
   function isRegex(value2) {
+    if (!value2) return false;
     try {
       regExpTest(value2, "");
       return true;
@@ -225,10 +230,205 @@
       return false;
     }
   }
+  function createInPlaceSanitizer(env) {
+    const getAttributes = env.getAttributes, getChildNodes = env.getChildNodes, getParentNode = env.getParentNode, getShadowRoot = env.getShadowRoot, removeChild = env.removeChild, MutationObserver2 = env.MutationObserver, readNodeType = env.readNodeType, readNodeName = env.readNodeName, isDocumentFragment = env.isDocumentFragment, stripAttributeNode = env.stripAttributeNode, isPatchLinkageAttribute = env.isPatchLinkageAttribute, transformCase = env.transformCase, isAllowedAttribute = env.isAllowedAttribute, isSafeForXml = env.isSafeForXml, getRemoved = env.getRemoved, createNodeIterator = env.createNodeIterator, sanitizeNode = env.sanitizeNode, runShadowNodeHooks = env.runShadowNodeHooks;
+    let visitedNodes = null;
+    let returnCounts = null;
+    const saveTracking = function saveTracking2() {
+      return {
+        visitedNodes,
+        returnCounts
+      };
+    };
+    const startTracking = function startTracking2() {
+      visitedNodes = setCreate();
+      returnCounts = mapCreate();
+    };
+    const restoreTracking = function restoreTracking2(saved) {
+      visitedNodes = saved.visitedNodes;
+      returnCounts = saved.returnCounts;
+    };
+    const walkTree = function walkTree2(root4, visit) {
+      let intoShadow = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : false;
+      const stack = [root4];
+      while (stack.length > 0) {
+        const node2 = stack.pop();
+        if (visit(node2) === false) continue;
+        if (intoShadow && readNodeType(node2) === NODE_TYPE.element) {
+          const shadowRoot = getShadowRoot(node2);
+          if (isDocumentFragment(shadowRoot)) stack.push(shadowRoot);
+        }
+        const childNodes = getChildNodes(node2);
+        if (childNodes) for (let i4 = childNodes.length - 1; i4 >= 0; --i4) stack.push(childNodes[i4]);
+      }
+    };
+    const stripAttributes = function stripAttributes2(element3, keepAllowed) {
+      const attributes = getAttributes(element3);
+      if (!attributes) return;
+      for (let i4 = attributes.length - 1; i4 >= 0; --i4) {
+        const attribute = attributes[i4];
+        const name = attribute && attribute.name;
+        if (typeof name === "string" && !(keepAllowed && isAllowedAttribute(name))) stripAttributeNode(element3, attribute, name);
+      }
+    };
+    const neutralizeSubtree = function neutralizeSubtree2(root4) {
+      walkTree(root4, (node2) => {
+        if (readNodeType(node2) === NODE_TYPE.element) stripAttributes(node2, true);
+      });
+    };
+    const neutralizeRoot = function neutralizeRoot2(root4) {
+      neutralizeSubtree(root4);
+      const childNodes = getChildNodes(root4);
+      if (childNodes) arrayForEach(arraySlice(childNodes), (child) => {
+        try {
+          removeChild(root4, child);
+        } catch (_5) {
+        }
+      });
+      if (readNodeType(root4) === NODE_TYPE.element) stripAttributes(root4, false);
+    };
+    const collectLiveNodes = function collectLiveNodes2(root4) {
+      const nodes5 = [];
+      walkTree(root4, (node2) => {
+        nodes5.push(node2);
+      }, true);
+      return nodes5;
+    };
+    const observeMirrorTargets = function observeMirrorTargets2(before) {
+      let observer = null;
+      if (!MutationObserver2) return observer;
+      arrayForEach(before, (node2) => {
+        if (readNodeType(node2) === NODE_TYPE.element && transformCase(readNodeName(node2)) === "selectedcontent") {
+          observer = observer || new MutationObserver2(() => void 0);
+          observer.observe(node2, { childList: true });
+        }
+      });
+      return observer;
+    };
+    const neutralizeMirrorCopies = function neutralizeMirrorCopies2(observer) {
+      arrayForEach(observer.takeRecords(), (record) => {
+        arrayForEach(record.addedNodes, neutralizeSubtree);
+        arrayForEach(record.removedNodes, neutralizeSubtree);
+      });
+      observer.disconnect();
+    };
+    const neutralizeEscapedElements = function neutralizeEscapedElements2(root4, before) {
+      const reachable = setCreate();
+      arrayForEach(collectLiveNodes(root4), (node2) => {
+        if (readNodeType(node2) === NODE_TYPE.element) setAdd(reachable, node2);
+      });
+      arrayForEach(before, (node2) => {
+        if (readNodeType(node2) === NODE_TYPE.element && !setHas(reachable, node2)) stripAttributes(node2, true);
+      });
+    };
+    const neutralizeDiscarded = function neutralizeDiscarded2(root4, before) {
+      let rootRemoved = false;
+      arrayForEach(getRemoved(), (entry) => {
+        if (entry.element) {
+          rootRemoved = rootRemoved || entry.element === root4;
+          neutralizeSubtree(entry.element);
+        }
+      });
+      neutralizeEscapedElements(root4, before);
+      return rootRemoved;
+    };
+    const failClosed = function failClosed2(root4, before) {
+      neutralizeRoot(root4);
+      neutralizeDiscarded(root4, before);
+    };
+    const MAX_UNVISITED_ROUNDS = 8;
+    const TREE_KEPT_CHANGING = "the tree kept changing during in-place sanitization; refusing to return it";
+    const markVisited = function markVisited2(node2) {
+      if (!visitedNodes) return;
+      setAdd(visitedNodes, node2);
+      const returns = mapGet(returnCounts, node2);
+      if (returns === void 0) return;
+      if (returns >= MAX_UNVISITED_ROUNDS) throw typeErrorCreate(TREE_KEPT_CHANGING);
+      mapSet(returnCounts, node2, returns + 1);
+    };
+    const unmarkVisited = function unmarkVisited2(node2) {
+      if (!visitedNodes) return;
+      setDelete(visitedNodes, node2);
+      if (mapGet(returnCounts, node2) === void 0) mapSet(returnCounts, node2, 0);
+    };
+    const sanitizeUnvisitedIn = function sanitizeUnvisitedIn2(container2, inShadow, root4, original) {
+      const iterator = createNodeIterator(container2);
+      let node2;
+      while (node2 = iterator.nextNode()) {
+        if (!setHas(original, node2) || setHas(visitedNodes, node2)) continue;
+        if (inShadow) runShadowNodeHooks(node2);
+        sanitizeNode(node2, root4);
+      }
+    };
+    return {
+      saveTracking,
+      startTracking,
+      restoreTracking,
+      markVisited,
+      unmarkVisited,
+      neutralizeSubtree,
+      neutralizePatchLinkage: function neutralizePatchLinkage(root4) {
+        if (!isSafeForXml()) return;
+        walkTree(root4, (node2) => {
+          const nodeType3 = readNodeType(node2);
+          if (nodeType3 === NODE_TYPE.processingInstruction || nodeType3 === NODE_TYPE.comment && regExpTest(COMMENT_MARKUP_PROBE, node2.data)) {
+            const parentNode = node2 === root4 ? null : getParentNode(node2);
+            if (parentNode) {
+              arrayPush(getRemoved(), { element: node2 });
+              removeChild(parentNode, node2);
+            }
+            return false;
+          }
+          if (nodeType3 === NODE_TYPE.element) {
+            const element3 = node2;
+            const lcTag = transformCase(readNodeName(node2));
+            try {
+              if (element3.hasAttribute && element3.hasAttribute("patchsrc")) element3.removeAttribute("patchsrc");
+              if (element3.hasAttribute && element3.hasAttribute("for") && isPatchLinkageAttribute("for", lcTag)) element3.removeAttribute("for");
+            } catch (_5) {
+            }
+          }
+          return true;
+        });
+      },
+      collectLiveNodes,
+      observeMirrorTargets,
+      neutralizeMirrorCopies,
+      sanitizeUnvisitedNodes: function sanitizeUnvisitedNodes(root4, before) {
+        const visited = visitedNodes;
+        let original = null;
+        const getOriginal = () => {
+          if (!original) {
+            original = setCreate();
+            arrayForEach(before, (beforeNode) => {
+              setAdd(original, beforeNode);
+            });
+          }
+          return original;
+        };
+        for (let round = 0; ; round++) {
+          const live = collectLiveNodes(root4);
+          const containers = [root4];
+          let pending = false;
+          arrayForEach(live, (node2) => {
+            if (readNodeType(node2) === NODE_TYPE.documentFragment) arrayPush(containers, node2);
+            else if (!pending && !setHas(visited, node2)) pending = setHas(getOriginal(), node2);
+          });
+          if (!pending) return;
+          if (round >= MAX_UNVISITED_ROUNDS) throw typeErrorCreate(TREE_KEPT_CHANGING);
+          arrayForEach(containers, (container2, index) => {
+            sanitizeUnvisitedIn(container2, index > 0, root4, getOriginal());
+          });
+        }
+      },
+      neutralizeDiscarded,
+      failClosed
+    };
+  }
   function createDOMPurify() {
     let window3 = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : getGlobal();
     const DOMPurify = (root4) => createDOMPurify(root4);
-    DOMPurify.version = "3.4.16";
+    DOMPurify.version = "3.5.2";
     DOMPurify.removed = [];
     if (!window3 || !window3.document || window3.document.nodeType !== NODE_TYPE.document || !window3.Element) {
       DOMPurify.isSupported = false;
@@ -236,17 +436,12 @@
     }
     let document2 = window3.document;
     const originalDocument = document2;
-    const currentScript = originalDocument.currentScript;
-    window3.DocumentFragment;
-    const HTMLTemplateElement = window3.HTMLTemplateElement, Node3 = window3.Node, Element4 = window3.Element, NodeFilter = window3.NodeFilter;
-    window3.NamedNodeMap === void 0 && (window3.NamedNodeMap || window3.MozNamedAttrMap);
-    window3.HTMLFormElement;
-    const DOMParser = window3.DOMParser, trustedTypes = window3.trustedTypes;
+    const HTMLTemplateElement = window3.HTMLTemplateElement, Node3 = window3.Node, Element4 = window3.Element, NodeFilter = window3.NodeFilter, DOMParser = window3.DOMParser, MutationObserver2 = window3.MutationObserver, trustedTypes = window3.trustedTypes;
     const ElementPrototype = Element4.prototype;
-    const cloneNode = lookupGetter(ElementPrototype, "cloneNode");
-    const remove3 = lookupGetter(ElementPrototype, "remove");
+    const removeChild = lookupGetter(ElementPrototype, "removeChild");
     const removeAttributeNode = lookupGetter(ElementPrototype, "removeAttributeNode");
     const getNextSibling = lookupGetter(ElementPrototype, "nextSibling");
+    const closest = lookupGetter(ElementPrototype, "closest");
     const getChildNodes = lookupGetter(ElementPrototype, "childNodes");
     const getParentNode = lookupGetter(ElementPrototype, "parentNode");
     const getShadowRoot = lookupGetter(ElementPrototype, "shadowRoot");
@@ -260,6 +455,15 @@
     const _readNodeName = function _readNodeName2(node2) {
       return getNodeName ? getNodeName(node2) : node2.nodeName;
     };
+    const hostScript = originalDocument.currentScript;
+    const currentScript = hostScript && getNodeName && stringToLowerCase(getNodeName(hostScript)) === "script" ? hostScript : null;
+    const getNamespaceURI = lookupAccessor(ElementPrototype, "namespaceURI");
+    const _readNamespaceURI = function _readNamespaceURI2(element3) {
+      return getNamespaceURI ? getNamespaceURI(element3) : element3.namespaceURI;
+    };
+    const _readAttributes = function _readAttributes2(node2) {
+      return _readNodeType(node2) === NODE_TYPE.element ? getAttributes(node2) : null;
+    };
     if (typeof HTMLTemplateElement === "function") {
       const template = document2.createElement("template");
       if (template.content && template.content.ownerDocument) document2 = template.content.ownerDocument;
@@ -272,23 +476,23 @@
     const _assertNotInTrustedTypesPolicy = function _assertNotInTrustedTypesPolicy2() {
       if (IN_TRUSTED_TYPES_POLICY > 0) throw typeErrorCreate('A configured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY; see the "DOMPurify and Trusted Types" section of the README.');
     };
-    const _createTrustedHTML = function _createTrustedHTML2(html2) {
+    const _callTrustedTypesPolicy = function _callTrustedTypesPolicy2(method, value2) {
       _assertNotInTrustedTypesPolicy();
       IN_TRUSTED_TYPES_POLICY++;
       try {
-        return trustedTypesPolicy.createHTML(html2);
+        return trustedTypesPolicy[method](value2);
       } finally {
         IN_TRUSTED_TYPES_POLICY--;
       }
     };
+    const _createTrustedHTML = function _createTrustedHTML2(html2) {
+      return _callTrustedTypesPolicy("createHTML", html2);
+    };
     const _createTrustedScriptURL = function _createTrustedScriptURL2(scriptUrl) {
-      _assertNotInTrustedTypesPolicy();
-      IN_TRUSTED_TYPES_POLICY++;
-      try {
-        return trustedTypesPolicy.createScriptURL(scriptUrl);
-      } finally {
-        IN_TRUSTED_TYPES_POLICY--;
-      }
+      return _callTrustedTypesPolicy("createScriptURL", scriptUrl);
+    };
+    const _signOutput = function _signOutput2(html2) {
+      return trustedTypesPolicy && RETURN_TRUSTED_TYPE ? _createTrustedHTML(html2) : html2;
     };
     const _getDefaultTrustedTypesPolicy = function _getDefaultTrustedTypesPolicy2() {
       if (!defaultTrustedTypesPolicyResolved) {
@@ -300,7 +504,7 @@
     const _document = document2, implementation = _document.implementation, createNodeIterator = _document.createNodeIterator, createDocumentFragment = _document.createDocumentFragment, getElementsByTagName = _document.getElementsByTagName;
     const importNode = originalDocument.importNode;
     let hooks = _createHooksMap();
-    DOMPurify.isSupported = typeof entries === "function" && typeof getParentNode === "function" && implementation && implementation.createHTMLDocument !== void 0;
+    DOMPurify.isSupported = Boolean(implementation) && typeof implementation.createDocument === "function";
     const MUSTACHE_EXPR$1 = MUSTACHE_EXPR, ERB_EXPR$1 = ERB_EXPR, TMPLIT_EXPR$1 = TMPLIT_EXPR, DATA_ATTR$1 = DATA_ATTR, ARIA_ATTR$1 = ARIA_ATTR, IS_SCRIPT_OR_DATA$1 = IS_SCRIPT_OR_DATA, ATTR_WHITESPACE$1 = ATTR_WHITESPACE, CUSTOM_ELEMENT$1 = CUSTOM_ELEMENT;
     let IS_ALLOWED_URI$1 = IS_ALLOWED_URI;
     let ALLOWED_TAGS = null;
@@ -318,42 +522,11 @@
       ...mathMl,
       ...xml
     ]);
-    let CUSTOM_ELEMENT_HANDLING = Object.seal(create(null, {
-      tagNameCheck: {
-        writable: true,
-        configurable: false,
-        enumerable: true,
-        value: null
-      },
-      attributeNameCheck: {
-        writable: true,
-        configurable: false,
-        enumerable: true,
-        value: null
-      },
-      allowCustomizedBuiltInElements: {
-        writable: true,
-        configurable: false,
-        enumerable: true,
-        value: false
-      }
-    }));
+    let CUSTOM_ELEMENT_HANDLING = null;
     let FORBID_TAGS = null;
     let FORBID_ATTR = null;
-    const EXTRA_ELEMENT_HANDLING = Object.seal(create(null, {
-      tagCheck: {
-        writable: true,
-        configurable: false,
-        enumerable: true,
-        value: null
-      },
-      attributeCheck: {
-        writable: true,
-        configurable: false,
-        enumerable: true,
-        value: null
-      }
-    }));
+    let extraTagCheck = null;
+    let extraAttrCheck = null;
     let ALLOW_ARIA_ATTR = true;
     let ALLOW_DATA_ATTR = true;
     let ALLOW_UNKNOWN_PROTOCOLS = false;
@@ -373,7 +546,8 @@
     const SANITIZE_NAMED_PROPS_PREFIX = "user-content-";
     let KEEP_CONTENT = true;
     let IN_PLACE = false;
-    let USE_PROFILES = {};
+    let SANITIZED_SHADOW_ROOTS = null;
+    let USE_PROFILES = false;
     let FORBID_CONTENTS = null;
     const DEFAULT_FORBID_CONTENTS = addToSet({}, [
       "annotation-xml",
@@ -433,23 +607,23 @@
     const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
     const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
     let NAMESPACE2 = HTML_NAMESPACE;
-    let IS_EMPTY_INPUT = false;
     let ALLOWED_NAMESPACES = null;
     const DEFAULT_ALLOWED_NAMESPACES = addToSet({}, [
       MATHML_NAMESPACE,
       SVG_NAMESPACE,
       HTML_NAMESPACE
     ], stringToString);
-    const DEFAULT_MATHML_TEXT_INTEGRATION_POINTS = freeze([
+    const DEFAULT_MATHML_TEXT_INTEGRATION_POINTS = freeze(addToSet({}, [
       "mi",
       "mo",
       "mn",
       "ms",
       "mtext"
-    ]);
-    let MATHML_TEXT_INTEGRATION_POINTS = addToSet({}, DEFAULT_MATHML_TEXT_INTEGRATION_POINTS);
-    const DEFAULT_HTML_INTEGRATION_POINTS = freeze(["annotation-xml"]);
-    let HTML_INTEGRATION_POINTS = addToSet({}, DEFAULT_HTML_INTEGRATION_POINTS);
+    ]));
+    let MATHML_TEXT_INTEGRATION_POINTS = null;
+    const DEFAULT_HTML_INTEGRATION_POINTS = freeze(addToSet({}, ["annotation-xml"]));
+    let HTML_INTEGRATION_POINTS = null;
+    const DEFAULT_CUSTOM_ELEMENT_HANDLING = freeze(create(null));
     const COMMON_SVG_AND_HTML_ELEMENTS = addToSet({}, [
       "title",
       "style",
@@ -462,13 +636,13 @@
     const DEFAULT_PARSER_MEDIA_TYPE = "text/html";
     let transformCaseFunc = null;
     let CONFIG = null;
+    let ACTIVE_CONFIG = null;
     const formElement = document2.createElement("form");
     const isRegexOrFunction = function isRegexOrFunction2(testValue) {
       return testValue instanceof RegExp || testValue instanceof Function;
     };
     const _parseConfig = function _parseConfig2() {
       let cfg = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
-      if (CONFIG && CONFIG === cfg) return;
       if (!cfg || typeof cfg !== "object") cfg = {};
       cfg = clone(cfg);
       PARSER_MEDIA_TYPE = SUPPORTED_PARSER_MEDIA_TYPES.indexOf(cfg.PARSER_MEDIA_TYPE) === -1 ? DEFAULT_PARSER_MEDIA_TYPE : cfg.PARSER_MEDIA_TYPE;
@@ -485,8 +659,8 @@
         base: DEFAULT_DATA_URI_TAGS
       });
       FORBID_CONTENTS = _resolveSetOption(cfg, "FORBID_CONTENTS", DEFAULT_FORBID_CONTENTS, { transform: transformCaseFunc });
-      FORBID_TAGS = _resolveSetOption(cfg, "FORBID_TAGS", clone({}), { transform: transformCaseFunc });
-      FORBID_ATTR = _resolveSetOption(cfg, "FORBID_ATTR", clone({}), { transform: transformCaseFunc });
+      FORBID_TAGS = _resolveSetOption(cfg, "FORBID_TAGS", create(null), { transform: transformCaseFunc });
+      FORBID_ATTR = _resolveSetOption(cfg, "FORBID_ATTR", create(null), { transform: transformCaseFunc });
       USE_PROFILES = objectHasOwnProperty(cfg, "USE_PROFILES") ? cfg.USE_PROFILES && typeof cfg.USE_PROFILES === "object" ? clone(cfg.USE_PROFILES) : cfg.USE_PROFILES : false;
       ALLOW_ARIA_ATTR = cfg.ALLOW_ARIA_ATTR !== false;
       ALLOW_DATA_ATTR = cfg.ALLOW_DATA_ATTR !== false;
@@ -505,9 +679,9 @@
       IN_PLACE = cfg.IN_PLACE || false;
       IS_ALLOWED_URI$1 = isRegex(cfg.ALLOWED_URI_REGEXP) ? cfg.ALLOWED_URI_REGEXP : IS_ALLOWED_URI;
       NAMESPACE2 = typeof cfg.NAMESPACE === "string" ? cfg.NAMESPACE : HTML_NAMESPACE;
-      MATHML_TEXT_INTEGRATION_POINTS = _resolveObjectOption(cfg, "MATHML_TEXT_INTEGRATION_POINTS", () => addToSet({}, DEFAULT_MATHML_TEXT_INTEGRATION_POINTS));
-      HTML_INTEGRATION_POINTS = _resolveObjectOption(cfg, "HTML_INTEGRATION_POINTS", () => addToSet({}, DEFAULT_HTML_INTEGRATION_POINTS));
-      const customElementHandling = _resolveObjectOption(cfg, "CUSTOM_ELEMENT_HANDLING", () => create(null));
+      MATHML_TEXT_INTEGRATION_POINTS = _resolveObjectOption(cfg, "MATHML_TEXT_INTEGRATION_POINTS", DEFAULT_MATHML_TEXT_INTEGRATION_POINTS);
+      HTML_INTEGRATION_POINTS = _resolveObjectOption(cfg, "HTML_INTEGRATION_POINTS", DEFAULT_HTML_INTEGRATION_POINTS);
+      const customElementHandling = _resolveObjectOption(cfg, "CUSTOM_ELEMENT_HANDLING", DEFAULT_CUSTOM_ELEMENT_HANDLING);
       CUSTOM_ELEMENT_HANDLING = create(null);
       if (objectHasOwnProperty(customElementHandling, "tagNameCheck") && isRegexOrFunction(customElementHandling.tagNameCheck)) CUSTOM_ELEMENT_HANDLING.tagNameCheck = customElementHandling.tagNameCheck;
       if (objectHasOwnProperty(customElementHandling, "attributeNameCheck") && isRegexOrFunction(customElementHandling.attributeNameCheck)) CUSTOM_ELEMENT_HANDLING.attributeNameCheck = customElementHandling.attributeNameCheck;
@@ -516,6 +690,7 @@
       if (SAFE_FOR_TEMPLATES) ALLOW_DATA_ATTR = false;
       if (RETURN_DOM_FRAGMENT) RETURN_DOM = true;
       if (USE_PROFILES) {
+        if ((objectHasOwnProperty(cfg, "ALLOWED_TAGS") || objectHasOwnProperty(cfg, "ALLOWED_ATTR")) && typeof console !== "undefined" && typeof console.warn === "function") console.warn("DOMPurify: USE_PROFILES overrides ALLOWED_TAGS and ALLOWED_ATTR. Do not use these options together.");
         ALLOWED_TAGS = addToSet({}, text);
         ALLOWED_ATTR = create(null);
         if (USE_PROFILES.html === true) {
@@ -538,24 +713,24 @@
           addToSet(ALLOWED_ATTR, xml);
         }
       }
-      EXTRA_ELEMENT_HANDLING.tagCheck = null;
-      EXTRA_ELEMENT_HANDLING.attributeCheck = null;
+      extraTagCheck = null;
+      extraAttrCheck = null;
       if (objectHasOwnProperty(cfg, "ADD_TAGS")) {
-        if (typeof cfg.ADD_TAGS === "function") EXTRA_ELEMENT_HANDLING.tagCheck = cfg.ADD_TAGS;
+        if (typeof cfg.ADD_TAGS === "function") extraTagCheck = cfg.ADD_TAGS;
         else if (arrayIsArray(cfg.ADD_TAGS)) {
-          if (ALLOWED_TAGS === DEFAULT_ALLOWED_TAGS) ALLOWED_TAGS = clone(ALLOWED_TAGS);
+          if (ALLOWED_TAGS === DEFAULT_ALLOWED_TAGS) ALLOWED_TAGS = cloneSet(ALLOWED_TAGS);
           addToSet(ALLOWED_TAGS, cfg.ADD_TAGS, transformCaseFunc);
         }
       }
       if (objectHasOwnProperty(cfg, "ADD_ATTR")) {
-        if (typeof cfg.ADD_ATTR === "function") EXTRA_ELEMENT_HANDLING.attributeCheck = cfg.ADD_ATTR;
+        if (typeof cfg.ADD_ATTR === "function") extraAttrCheck = cfg.ADD_ATTR;
         else if (arrayIsArray(cfg.ADD_ATTR)) {
-          if (ALLOWED_ATTR === DEFAULT_ALLOWED_ATTR) ALLOWED_ATTR = clone(ALLOWED_ATTR);
+          if (ALLOWED_ATTR === DEFAULT_ALLOWED_ATTR) ALLOWED_ATTR = cloneSet(ALLOWED_ATTR);
           addToSet(ALLOWED_ATTR, cfg.ADD_ATTR, transformCaseFunc);
         }
       }
       if (objectHasOwnProperty(cfg, "ADD_FORBID_CONTENTS") && arrayIsArray(cfg.ADD_FORBID_CONTENTS)) {
-        if (FORBID_CONTENTS === DEFAULT_FORBID_CONTENTS) FORBID_CONTENTS = clone(FORBID_CONTENTS);
+        if (FORBID_CONTENTS === DEFAULT_FORBID_CONTENTS) FORBID_CONTENTS = cloneSet(FORBID_CONTENTS);
         addToSet(FORBID_CONTENTS, cfg.ADD_FORBID_CONTENTS, transformCaseFunc);
       }
       if (KEEP_CONTENT) ALLOWED_TAGS["#text"] = true;
@@ -565,7 +740,7 @@
         "body"
       ]);
       if (ALLOWED_TAGS.table) {
-        addToSet(ALLOWED_TAGS, ["tbody"]);
+        ALLOWED_TAGS.tbody = true;
         delete FORBID_TAGS.tbody;
       }
       if (cfg.TRUSTED_TYPES_POLICY) {
@@ -586,8 +761,7 @@
         if (trustedTypesPolicy === void 0) trustedTypesPolicy = _getDefaultTrustedTypesPolicy();
         if (trustedTypesPolicy && typeof emptyHTML === "string") emptyHTML = _createTrustedHTML("");
       }
-      if (freeze) freeze(cfg);
-      CONFIG = cfg;
+      CONFIG = freeze(cfg);
     };
     const ALL_SVG_TAGS = addToSet({}, [
       ...svg$1,
@@ -595,44 +769,43 @@
       ...svgDisallowed
     ]);
     const ALL_MATHML_TAGS = addToSet({}, [...mathMl$1, ...mathMlDisallowed]);
-    const _checkSvgNamespace = function _checkSvgNamespace2(tagName, parent4, parentTagName) {
-      if (parent4.namespaceURI === HTML_NAMESPACE) return tagName === "svg";
-      if (parent4.namespaceURI === MATHML_NAMESPACE) return tagName === "svg" && (parentTagName === "annotation-xml" || MATHML_TEXT_INTEGRATION_POINTS[parentTagName]);
+    const _checkSvgNamespace = function _checkSvgNamespace2(tagName, parentNamespace, parentTagName) {
+      if (parentNamespace === HTML_NAMESPACE) return tagName === "svg";
+      if (parentNamespace === MATHML_NAMESPACE) return tagName === "svg" && (parentTagName === "annotation-xml" || MATHML_TEXT_INTEGRATION_POINTS[parentTagName]);
       return Boolean(ALL_SVG_TAGS[tagName]);
     };
-    const _checkMathMlNamespace = function _checkMathMlNamespace2(tagName, parent4, parentTagName) {
-      if (parent4.namespaceURI === HTML_NAMESPACE) return tagName === "math";
-      if (parent4.namespaceURI === SVG_NAMESPACE) return tagName === "math" && HTML_INTEGRATION_POINTS[parentTagName];
+    const _checkMathMlNamespace = function _checkMathMlNamespace2(tagName, parentNamespace, parentTagName) {
+      if (parentNamespace === HTML_NAMESPACE) return tagName === "math";
+      if (parentNamespace === SVG_NAMESPACE) return tagName === "math" && HTML_INTEGRATION_POINTS[parentTagName];
       return Boolean(ALL_MATHML_TAGS[tagName]);
     };
-    const _checkHtmlNamespace = function _checkHtmlNamespace2(tagName, parent4, parentTagName) {
-      if (parent4.namespaceURI === SVG_NAMESPACE && !HTML_INTEGRATION_POINTS[parentTagName]) return false;
-      if (parent4.namespaceURI === MATHML_NAMESPACE && !MATHML_TEXT_INTEGRATION_POINTS[parentTagName]) return false;
+    const _checkHtmlNamespace = function _checkHtmlNamespace2(tagName, parentNamespace, parentTagName) {
+      if (parentNamespace === SVG_NAMESPACE && !HTML_INTEGRATION_POINTS[parentTagName]) return false;
+      if (parentNamespace === MATHML_NAMESPACE && !MATHML_TEXT_INTEGRATION_POINTS[parentTagName]) return false;
       return !ALL_MATHML_TAGS[tagName] && (COMMON_SVG_AND_HTML_ELEMENTS[tagName] || !ALL_SVG_TAGS[tagName]);
     };
     const _checkValidNamespace = function _checkValidNamespace2(element3) {
-      let parent4 = getParentNode(element3);
-      if (!parent4 || !parent4.tagName) parent4 = {
-        namespaceURI: NAMESPACE2,
-        tagName: "template"
-      };
-      const tagName = stringToLowerCase(element3.tagName);
-      const parentTagName = stringToLowerCase(parent4.tagName);
-      if (!ALLOWED_NAMESPACES[element3.namespaceURI]) return false;
-      if (element3.namespaceURI === SVG_NAMESPACE) return _checkSvgNamespace(tagName, parent4, parentTagName);
-      if (element3.namespaceURI === MATHML_NAMESPACE) return _checkMathMlNamespace(tagName, parent4, parentTagName);
-      if (element3.namespaceURI === HTML_NAMESPACE) return _checkHtmlNamespace(tagName, parent4, parentTagName);
-      if (PARSER_MEDIA_TYPE === "application/xhtml+xml" && ALLOWED_NAMESPACES[element3.namespaceURI]) return true;
-      return false;
+      const elementNamespace = _readNamespaceURI(element3);
+      const tagName = stringToLowerCase(_readNodeName(element3));
+      const parentNode = getParentNode(element3);
+      let parentNamespace = NAMESPACE2;
+      let parentTagName = "template";
+      if (parentNode && _readNodeType(parentNode) === NODE_TYPE.element) {
+        parentNamespace = _readNamespaceURI(parentNode);
+        parentTagName = stringToLowerCase(_readNodeName(parentNode));
+      }
+      if (!ALLOWED_NAMESPACES[elementNamespace]) return false;
+      if (elementNamespace === SVG_NAMESPACE) return _checkSvgNamespace(tagName, parentNamespace, parentTagName);
+      if (elementNamespace === MATHML_NAMESPACE) return _checkMathMlNamespace(tagName, parentNamespace, parentTagName);
+      if (elementNamespace === HTML_NAMESPACE) return _checkHtmlNamespace(tagName, parentNamespace, parentTagName);
+      return PARSER_MEDIA_TYPE === "application/xhtml+xml";
     };
     const _forceRemove = function _forceRemove2(node2) {
       arrayPush(DOMPurify.removed, { element: node2 });
-      try {
-        getParentNode(node2).removeChild(node2);
-      } catch (_5) {
-        remove3(node2);
-        if (!getParentNode(node2)) throw typeErrorCreate("a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place");
-      }
+      inPlaceTree.unmarkVisited(node2);
+      const parentNode = node2 ? getParentNode(node2) : null;
+      if (!parentNode) throw typeErrorCreate("a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place");
+      removeChild(parentNode, node2);
     };
     const _stripAttributeNode = function _stripAttributeNode2(element3, attribute, name) {
       try {
@@ -642,28 +815,6 @@
           element3.removeAttribute(name);
         } catch (_6) {
         }
-      }
-    };
-    const _neutralizeRoot = function _neutralizeRoot2(root4) {
-      _neutralizeSubtree(root4);
-      const childNodes = getChildNodes(root4);
-      if (childNodes) {
-        const snapshot = [];
-        arrayForEach(childNodes, (child) => {
-          arrayPush(snapshot, child);
-        });
-        arrayForEach(snapshot, (child) => {
-          try {
-            remove3(child);
-          } catch (_5) {
-          }
-        });
-      }
-      const attributes = getAttributes(root4);
-      if (attributes) for (let i4 = attributes.length - 1; i4 >= 0; --i4) {
-        const attribute = attributes[i4];
-        const name = attribute && attribute.name;
-        if (typeof name === "string") _stripAttributeNode(root4, attribute, name);
       }
     };
     const _removeAttribute = function _removeAttribute2(name, element3, attr) {
@@ -676,14 +827,10 @@
         attribute: attr || null,
         from: element3
       });
-      try {
-        if (attr) removeAttributeNode(element3, attr);
-        else element3.removeAttribute(name);
+      if (attr) _stripAttributeNode(element3, attr, name);
+      else try {
+        element3.removeAttribute(name);
       } catch (_5) {
-        try {
-          element3.removeAttribute(name);
-        } catch (_6) {
-        }
       }
       if (name === "is") {
         if (RETURN_DOM || RETURN_DOM_FRAGMENT) try {
@@ -696,62 +843,45 @@
         }
       }
     };
-    const _stripDisallowedAttributes = function _stripDisallowedAttributes2(element3) {
-      const attributes = getAttributes(element3);
-      if (!attributes) return;
-      for (let i4 = attributes.length - 1; i4 >= 0; --i4) {
-        const attribute = attributes[i4];
-        const name = attribute && attribute.name;
-        if (typeof name !== "string" || ALLOWED_ATTR[transformCaseFunc(name)]) continue;
-        _stripAttributeNode(element3, attribute, name);
-      }
-    };
-    const _neutralizeSubtree = function _neutralizeSubtree2(root4) {
-      const stack = [root4];
-      while (stack.length > 0) {
-        const node2 = stack.pop();
-        if (_readNodeType(node2) === NODE_TYPE.element) _stripDisallowedAttributes(node2);
-        const childNodes = getChildNodes(node2);
-        if (childNodes) for (let i4 = childNodes.length - 1; i4 >= 0; --i4) stack.push(childNodes[i4]);
-      }
-    };
     const _isPatchLinkageAttribute = function _isPatchLinkageAttribute2(lcName, lcTag) {
       if (!SAFE_FOR_XML) return false;
       if (lcName === "patchsrc") return true;
       return lcName === "for" && lcTag !== "label" && lcTag !== "output";
     };
-    const _neutralizePatchLinkage = function _neutralizePatchLinkage2(root4) {
-      if (!SAFE_FOR_XML) return;
-      const stack = [root4];
-      while (stack.length > 0) {
-        const node2 = stack.pop();
-        const nodeType3 = _readNodeType(node2);
-        if (nodeType3 === NODE_TYPE.processingInstruction || nodeType3 === NODE_TYPE.comment && regExpTest(COMMENT_MARKUP_PROBE, node2.data)) {
-          try {
-            remove3(node2);
-          } catch (_5) {
-          }
-          continue;
-        }
-        if (nodeType3 === NODE_TYPE.element) {
-          const element3 = node2;
-          const lcTag = transformCaseFunc(_readNodeName(node2));
-          try {
-            if (element3.hasAttribute && element3.hasAttribute("patchsrc")) element3.removeAttribute("patchsrc");
-            if (element3.hasAttribute && element3.hasAttribute("for") && _isPatchLinkageAttribute("for", lcTag)) element3.removeAttribute("for");
-          } catch (_5) {
-          }
-        }
-        const childNodes = getChildNodes(node2);
-        if (childNodes) for (let i4 = childNodes.length - 1; i4 >= 0; --i4) stack.push(childNodes[i4]);
+    const inPlaceTree = createInPlaceSanitizer({
+      getAttributes,
+      getChildNodes,
+      getParentNode,
+      getShadowRoot,
+      removeChild,
+      MutationObserver: MutationObserver2,
+      readNodeType: _readNodeType,
+      readNodeName: _readNodeName,
+      isDocumentFragment: (value2) => _isDocumentFragment(value2),
+      stripAttributeNode: _stripAttributeNode,
+      isPatchLinkageAttribute: _isPatchLinkageAttribute,
+      transformCase: (name) => transformCaseFunc(name),
+      isAllowedAttribute: (name) => Boolean(ALLOWED_ATTR[transformCaseFunc(name)]),
+      isSafeForXml: () => SAFE_FOR_XML,
+      getRemoved: () => DOMPurify.removed,
+      createNodeIterator: (root4) => _createNodeIterator(root4),
+      sanitizeNode(node2, root4) {
+        _sanitizeNode(node2, root4);
+      },
+      runShadowNodeHooks(node2) {
+        _executeHooks(hooks.uponSanitizeShadowNode, node2, null);
       }
+    });
+    const _removeForceBodyMarker = function _removeForceBodyMarker2(body) {
+      const marker = getChildNodes(body)[0];
+      if (marker && stringToLowerCase(_readNodeName(marker)) === "remove") _forceRemove(marker);
     };
     const _initDocument = function _initDocument2(dirty) {
       let doc = null;
       let leadingWhitespace = null;
       if (FORCE_BODY) dirty = "<remove></remove>" + dirty;
       else {
-        const matches33 = stringMatch(dirty, /^[\r\n\t ]+/);
+        const matches33 = stringMatch(dirty, LEADING_WHITESPACE);
         leadingWhitespace = matches33 && matches33[0];
       }
       if (PARSER_MEDIA_TYPE === "application/xhtml+xml" && NAMESPACE2 === HTML_NAMESPACE) dirty = '<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body>' + dirty + "</body></html>";
@@ -763,18 +893,20 @@
       if (!doc || !doc.documentElement) {
         doc = implementation.createDocument(NAMESPACE2, "template", null);
         try {
-          doc.documentElement.innerHTML = IS_EMPTY_INPUT ? emptyHTML : dirtyPayload;
+          doc.documentElement.innerHTML = dirtyPayload;
         } catch (_5) {
         }
       }
       const body = doc.body || doc.documentElement;
+      if (FORCE_BODY) _removeForceBodyMarker(body);
       if (dirty && leadingWhitespace) body.insertBefore(document2.createTextNode(leadingWhitespace), body.childNodes[0] || null);
       if (NAMESPACE2 === HTML_NAMESPACE) return getElementsByTagName.call(doc, WHOLE_DOCUMENT ? "html" : "body")[0];
       return WHOLE_DOCUMENT ? doc.documentElement : body;
     };
     const _createNodeIterator = function _createNodeIterator2(root4) {
+      let characterDataOnly = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
       const doc = getOwnerDocument ? getOwnerDocument(root4) : root4.ownerDocument;
-      return createNodeIterator.call(doc || root4, root4, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_CDATA_SECTION, null);
+      return createNodeIterator.call(doc || root4, root4, (characterDataOnly ? 0 : NodeFilter.SHOW_ELEMENT) | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_CDATA_SECTION, null);
     };
     const _stripTemplateExpressions = function _stripTemplateExpressions2(value2) {
       value2 = stringReplace(value2, MUSTACHE_EXPR$1, " ");
@@ -784,17 +916,104 @@
     };
     const _scrubTemplateExpressions2 = function _scrubTemplateExpressions(node2) {
       var _node$querySelectorAl;
-      node2.normalize();
-      const doc = getOwnerDocument ? getOwnerDocument(node2) : node2.ownerDocument;
-      const walker = createNodeIterator.call(doc || node2, node2, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_CDATA_SECTION | NodeFilter.SHOW_PROCESSING_INSTRUCTION, null);
-      let currentNode = walker.nextNode();
-      while (currentNode) {
-        currentNode.data = _stripTemplateExpressions(currentNode.data);
-        currentNode = walker.nextNode();
-      }
+      _scrubOwnCharacterData(node2);
       const templates = (_node$querySelectorAl = node2.querySelectorAll) === null || _node$querySelectorAl === void 0 ? void 0 : _node$querySelectorAl.call(node2, "template");
       if (templates) arrayForEach(templates, (tmpl) => {
         if (_isDocumentFragment(tmpl.content)) _scrubTemplateExpressions2(tmpl.content);
+      });
+    };
+    const TABLE_STRUCTURE = "table,tbody,thead,tfoot,tr,colgroup";
+    const TABLE_REORDERING_PARTS = "caption caption,caption col,caption colgroup,caption tbody,caption td,caption tfoot,caption th,caption thead,caption tr,td caption,td col,td colgroup,td tbody,td td,td tfoot,td th,td thead,td tr,th caption,th col,th colgroup,th tbody,th td,th tfoot,th th,th thead,th tr";
+    const TABLE_CONTENT = addToSet({}, [
+      "caption",
+      "colgroup",
+      "col",
+      "thead",
+      "tbody",
+      "tfoot",
+      "tr",
+      "td",
+      "th",
+      "style",
+      "script",
+      "template"
+    ]);
+    const _fosterTableContent = function _fosterTableContent2(root4) {
+      var _root$querySelectorAl;
+      if (PARSER_MEDIA_TYPE === "application/xhtml+xml") return;
+      const structures = (_root$querySelectorAl = root4.querySelectorAll) === null || _root$querySelectorAl === void 0 ? void 0 : _root$querySelectorAl.call(root4, TABLE_STRUCTURE);
+      if (!structures || structures.length === 0) return;
+      arrayForEach(structures, (structure) => {
+        arrayForEach(arraySlice(getChildNodes(structure)), (child) => {
+          const nodeType3 = _readNodeType(child);
+          if (!(nodeType3 === NODE_TYPE.text ? regExpTest(NON_WHITESPACE, child.data) : nodeType3 === NODE_TYPE.element && !TABLE_CONTENT[stringToLowerCase(_readNodeName(child))])) return;
+          let table = structure;
+          while (table && stringToLowerCase(_readNodeName(table)) !== "table") table = table === root4 ? null : getParentNode(table);
+          const tableParent = table && table !== root4 ? getParentNode(table) : null;
+          if (tableParent) try {
+            tableParent.insertBefore(child, table);
+          } catch (_5) {
+          }
+        });
+      });
+    };
+    const _tablePartReorders = function _tablePartReorders2(root4) {
+      var _root$querySelectorAl2;
+      if (PARSER_MEDIA_TYPE === "application/xhtml+xml") return false;
+      const parts = (_root$querySelectorAl2 = root4.querySelectorAll) === null || _root$querySelectorAl2 === void 0 ? void 0 : _root$querySelectorAl2.call(root4, TABLE_REORDERING_PARTS);
+      if (!parts || parts.length === 0) return false;
+      let reorders = false;
+      arrayForEach(parts, (part) => {
+        if (reorders) return;
+        const parent4 = getParentNode(part);
+        const nearest = parent4 && _readNodeType(parent4) === NODE_TYPE.element ? closest(parent4, "table,caption,td,th") : null;
+        if (nearest && stringToLowerCase(_readNodeName(nearest)) !== "table") reorders = true;
+      });
+      return reorders;
+    };
+    const MARKER_TAIL_CHARS = "{}%$<";
+    const MARKER_HEAD_CHARS = "{}%>";
+    const _mayFormMarker = function _mayFormMarker2(trailing, leading) {
+      return stringIndexOf(trailing, "{") !== -1 && stringIndexOf(leading, "{") !== -1 || stringIndexOf(trailing, "}") !== -1 && stringIndexOf(leading, "}") !== -1 || stringIndexOf(trailing, "$") !== -1 && stringIndexOf(leading, "{") !== -1 || stringIndexOf(trailing, "<") !== -1 && stringIndexOf(leading, "%") !== -1 || stringIndexOf(trailing, "%") !== -1 && stringIndexOf(leading, ">") !== -1;
+    };
+    const _scrubOwnCharacterData = function _scrubOwnCharacterData2(node2) {
+      _fosterTableContent(node2);
+      node2.normalize();
+      const walker = _createNodeIterator(node2, true);
+      let previousText = null;
+      const trailingHalfNodes = [];
+      let trailingChars = "";
+      let leadingChars = "";
+      let currentNode = walker.nextNode();
+      while (currentNode) {
+        let data6 = currentNode.data;
+        if (regExpTest(NUL, data6)) {
+          data6 = stringReplace(data6, NUL, "");
+          currentNode.data = data6;
+        }
+        if (regExpTest(TMPL_MARKER, data6)) {
+          data6 = _stripTemplateExpressions(data6);
+          currentNode.data = data6;
+        }
+        if (data6 && _readNodeType(currentNode) === NODE_TYPE.text) {
+          const first3 = data6[0];
+          const last4 = data6.slice(-1);
+          if (stringIndexOf(MARKER_TAIL_CHARS, last4) !== -1) {
+            trailingChars += last4;
+            arrayPush(trailingHalfNodes, currentNode);
+          }
+          if (stringIndexOf(MARKER_HEAD_CHARS, first3) !== -1) leadingChars += first3;
+          if (previousText) {
+            const tail = previousText.data;
+            const boundary = tail[tail.length - 1] + data6[0];
+            if (regExpTest(TMPL_MARKER, boundary)) previousText.data = _stripTemplateExpressions(tail + data6[0]);
+          }
+          previousText = currentNode;
+        }
+        currentNode = walker.nextNode();
+      }
+      if (_mayFormMarker(trailingChars, leadingChars) && _tablePartReorders(node2)) arrayForEach(trailingHalfNodes, (textNode) => {
+        textNode.data = stringReplace(textNode.data, TMPL_MARKER_TRAILING, "");
       });
     };
     const _isClobbered = function _isClobbered2(element3) {
@@ -803,21 +1022,20 @@
       if (transformCaseFunc(realTagName) !== "form") return false;
       return typeof element3.nodeName !== "string" || typeof element3.textContent !== "string" || typeof element3.removeChild !== "function" || element3.attributes !== getAttributes(element3) || typeof element3.removeAttribute !== "function" || typeof element3.removeAttributeNode !== "function" || typeof element3.getAttributeNode !== "function" || typeof element3.setAttribute !== "function" || typeof element3.namespaceURI !== "string" || typeof element3.insertBefore !== "function" || typeof element3.hasChildNodes !== "function" || element3.nodeType !== getNodeType(element3) || element3.childNodes !== getChildNodes(element3);
     };
-    const _isDocumentFragment = function _isDocumentFragment2(value2) {
-      if (!getNodeType || typeof value2 !== "object" || value2 === null) return false;
+    const _nodeTypeOf = function _nodeTypeOf2(value2) {
+      if (!getNodeType || typeof value2 !== "object" || value2 === null) return null;
       try {
-        return getNodeType(value2) === NODE_TYPE.documentFragment;
+        const nodeType3 = getNodeType(value2);
+        return typeof nodeType3 === "number" ? nodeType3 : null;
       } catch (_5) {
-        return false;
+        return null;
       }
     };
+    const _isDocumentFragment = function _isDocumentFragment2(value2) {
+      return _nodeTypeOf(value2) === NODE_TYPE.documentFragment;
+    };
     const _isNode = function _isNode2(value2) {
-      if (!getNodeType || typeof value2 !== "object" || value2 === null) return false;
-      try {
-        return typeof getNodeType(value2) === "number";
-      } catch (_5) {
-        return false;
-      }
+      return _nodeTypeOf(value2) !== null;
     };
     function _executeHooks(hooks2, currentNode, data6) {
       if (hooks2.length === 0) return;
@@ -825,11 +1043,20 @@
         hook2.call(DOMPurify, currentNode, data6, CONFIG);
       });
     }
-    const _isUnsafeNode = function _isUnsafeNode2(currentNode, tagName) {
-      if (SAFE_FOR_XML && currentNode.hasChildNodes() && !_isNode(currentNode.firstElementChild) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.innerHTML)) return true;
-      if (SAFE_FOR_XML && currentNode.namespaceURI === HTML_NAMESPACE && LITERAL_TEXT_ELEMENTS[tagName] && (_isNode(currentNode.firstElementChild) || typeof currentNode.textContent === "string" && regExpTest(LITERAL_TEXT_CLOSE[tagName], currentNode.textContent))) return true;
-      if (currentNode.nodeType === NODE_TYPE.processingInstruction) return true;
-      if (SAFE_FOR_XML && currentNode.nodeType === NODE_TYPE.comment && regExpTest(COMMENT_MARKUP_PROBE, currentNode.data)) return true;
+    const _isMalformedElement = function _isMalformedElement2(currentNode, tagName) {
+      const isVoid = Boolean(VOID_ELEMENTS[tagName]);
+      const literal = Boolean(LITERAL_TEXT_ELEMENTS[tagName]);
+      if (!isVoid && !literal && !ESCAPABLE_TEXT_ELEMENTS[tagName]) return false;
+      if (_readNamespaceURI(currentNode) !== HTML_NAMESPACE) return false;
+      if (isVoid) return currentNode.hasChildNodes();
+      if (_isNode(currentNode.firstElementChild)) return true;
+      return literal && typeof currentNode.textContent === "string" && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent);
+    };
+    const _isUnsafeNode = function _isUnsafeNode2(currentNode, tagName, nodeType3, root4) {
+      if (SAFE_FOR_XML && nodeType3 === NODE_TYPE.element && !(tagName === "body" && getParentNode(currentNode) === root4) && currentNode.hasChildNodes() && !_isNode(currentNode.firstElementChild) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.innerHTML)) return true;
+      if (SAFE_FOR_XML && nodeType3 === NODE_TYPE.element && _isMalformedElement(currentNode, tagName)) return true;
+      if (nodeType3 === NODE_TYPE.processingInstruction) return true;
+      if (SAFE_FOR_XML && nodeType3 === NODE_TYPE.comment && regExpTest(COMMENT_UNSAFE, currentNode.data)) return true;
       return false;
     };
     const _matchesNameCheck = function _matchesNameCheck2(check, name) {
@@ -842,15 +1069,12 @@
     };
     const _sanitizeDisallowedNode = function _sanitizeDisallowedNode2(currentNode, tagName, root4) {
       if (!FORBID_TAGS[tagName] && _isBasicCustomElement(tagName) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, tagName)) return false;
-      if (KEEP_CONTENT && !FORBID_CONTENTS[tagName]) {
+      if (KEEP_CONTENT && !FORBID_CONTENTS[tagName] && !FORBID_CONTENTS[stringToLowerCase(tagName)]) {
         const parentNode = getParentNode(currentNode);
         const childNodes = getChildNodes(currentNode);
-        if (childNodes && parentNode) {
+        if (childNodes && parentNode && currentNode !== root4) {
           const childCount = childNodes.length;
-          for (let i4 = childCount - 1; i4 >= 0; --i4) {
-            const hoisted = currentNode === root4 ? cloneNode(childNodes[i4], true) : childNodes[i4];
-            parentNode.insertBefore(hoisted, getNextSibling(currentNode));
-          }
+          for (let i4 = childCount - 1; i4 >= 0; --i4) parentNode.insertBefore(childNodes[i4], getNextSibling(currentNode));
         }
       }
       _forceRemove(currentNode);
@@ -858,14 +1082,16 @@
     };
     const _forkSharedAllowlist = function _forkSharedAllowlist2(hookList, set5, defaultSet, setConfigSet) {
       if (hookList.length === 0) return set5;
-      return set5 === defaultSet || set5 === setConfigSet ? clone(set5) : set5;
+      return set5 === defaultSet || set5 === setConfigSet ? cloneSet(set5) : set5;
     };
     const _handleHookDetachedNode = function _handleHookDetachedNode2(currentNode, root4) {
       if (currentNode === root4 || getParentNode(currentNode) !== null) return false;
-      if (IN_PLACE) _neutralizeSubtree(currentNode);
+      if (IN_PLACE) inPlaceTree.neutralizeSubtree(currentNode);
+      inPlaceTree.unmarkVisited(currentNode);
       return true;
     };
     const _sanitizeElements = function _sanitizeElements2(currentNode, root4) {
+      inPlaceTree.markVisited(currentNode);
       _executeHooks(hooks.beforeSanitizeElements, currentNode, null);
       if (_handleHookDetachedNode(currentNode, root4)) return true;
       if (_isClobbered(currentNode)) {
@@ -873,25 +1099,19 @@
         return true;
       }
       const tagName = transformCaseFunc(_readNodeName(currentNode));
+      const nodeType3 = _readNodeType(currentNode);
       ALLOWED_TAGS = _forkSharedAllowlist(hooks.uponSanitizeElement, ALLOWED_TAGS, DEFAULT_ALLOWED_TAGS, SET_CONFIG_ALLOWED_TAGS);
       _executeHooks(hooks.uponSanitizeElement, currentNode, {
         tagName,
         allowedTags: ALLOWED_TAGS
       });
       if (_handleHookDetachedNode(currentNode, root4)) return true;
-      if (_isUnsafeNode(currentNode, tagName)) {
+      if (_isUnsafeNode(currentNode, tagName, nodeType3, root4)) {
         _forceRemove(currentNode);
         return true;
       }
-      if (FORBID_TAGS[tagName] || !(EXTRA_ELEMENT_HANDLING.tagCheck instanceof Function && EXTRA_ELEMENT_HANDLING.tagCheck(tagName)) && !ALLOWED_TAGS[tagName]) {
-        const removed = _sanitizeDisallowedNode(currentNode, tagName, root4);
-        if (removed === false) {
-          _executeHooks(hooks.afterSanitizeElements, currentNode, null);
-          if (_handleHookDetachedNode(currentNode, root4)) return true;
-        }
-        return removed;
-      }
-      if (_readNodeType(currentNode) === NODE_TYPE.element && !_checkValidNamespace(currentNode)) {
+      if ((FORBID_TAGS[tagName] || !ALLOWED_TAGS[tagName] && !(extraTagCheck && extraTagCheck(tagName))) && _sanitizeDisallowedNode(currentNode, tagName, root4)) return true;
+      if (nodeType3 === NODE_TYPE.element && !_checkValidNamespace(currentNode)) {
         _forceRemove(currentNode);
         return true;
       }
@@ -899,9 +1119,10 @@
         _forceRemove(currentNode);
         return true;
       }
-      if (SAFE_FOR_TEMPLATES && currentNode.nodeType === NODE_TYPE.text) {
-        const content = _stripTemplateExpressions(currentNode.textContent);
-        if (currentNode.textContent !== content) {
+      if (SAFE_FOR_TEMPLATES && nodeType3 === NODE_TYPE.text) {
+        const text4 = currentNode.textContent;
+        const content = _stripTemplateExpressions(text4);
+        if (text4 !== content) {
           arrayPush(DOMPurify.removed, { element: currentNode.cloneNode() });
           currentNode.textContent = content;
         }
@@ -913,14 +1134,14 @@
       if (FORBID_ATTR[lcName]) return false;
       if (_isPatchLinkageAttribute(lcName, lcTag)) return false;
       if (SANITIZE_DOM && (lcName === "id" || lcName === "name") && (value2 in document2 || value2 in formElement)) return false;
-      const nameIsPermitted = ALLOWED_ATTR[lcName] || EXTRA_ELEMENT_HANDLING.attributeCheck instanceof Function && EXTRA_ELEMENT_HANDLING.attributeCheck(lcName, lcTag);
       if (ALLOW_DATA_ATTR && regExpTest(DATA_ATTR$1, lcName)) return true;
       if (ALLOW_ARIA_ATTR && regExpTest(ARIA_ATTR$1, lcName)) return true;
-      if (!nameIsPermitted) return _isBasicCustomElement(lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.attributeNameCheck, lcName, lcTag) || lcName === "is" && CUSTOM_ELEMENT_HANDLING.allowCustomizedBuiltInElements && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, value2);
+      if (!(ALLOWED_ATTR[lcName] || extraAttrCheck && extraAttrCheck(lcName, lcTag))) return _isBasicCustomElement(lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.attributeNameCheck, lcName, lcTag) || lcName === "is" && CUSTOM_ELEMENT_HANDLING.allowCustomizedBuiltInElements && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, value2);
       if (URI_SAFE_ATTRIBUTES[lcName]) return true;
-      if (regExpTest(IS_ALLOWED_URI$1, stringReplace(value2, ATTR_WHITESPACE$1, ""))) return true;
+      const compactValue = stringReplace(value2, ATTR_WHITESPACE$1, "");
+      if (regExpTest(IS_ALLOWED_URI$1, compactValue)) return true;
       if ((lcName === "src" || lcName === "xlink:href" || lcName === "href") && lcTag !== "script" && stringIndexOf(value2, "data:") === 0 && DATA_URI_TAGS[lcTag]) return true;
-      if (ALLOW_UNKNOWN_PROTOCOLS && !regExpTest(IS_SCRIPT_OR_DATA$1, stringReplace(value2, ATTR_WHITESPACE$1, ""))) return true;
+      if (ALLOW_UNKNOWN_PROTOCOLS && !regExpTest(IS_SCRIPT_OR_DATA$1, compactValue)) return true;
       return !value2;
     };
     const RESERVED_CUSTOM_ELEMENT_NAMES = addToSet({}, [
@@ -959,10 +1180,14 @@
         return false;
       }
     };
+    const _isUnsafeAttributeValue = function _isUnsafeAttributeValue2(name, value2) {
+      if (SAFE_FOR_XML && regExpTest(ATTR_VALUE_BREAKOUT, value2)) return true;
+      return stringToLowerCase(name) === "attributename" && stringIndexOf(value2, "href") !== -1;
+    };
     const _sanitizeAttributes = function _sanitizeAttributes2(currentNode, root4) {
       _executeHooks(hooks.beforeSanitizeAttributes, currentNode, null);
       if (_handleHookDetachedNode(currentNode, root4)) return;
-      const attributes = currentNode.attributes;
+      const attributes = _readAttributes(currentNode);
       if (!attributes || _isClobbered(currentNode)) return;
       ALLOWED_ATTR = _forkSharedAllowlist(hooks.uponSanitizeAttribute, ALLOWED_ATTR, DEFAULT_ALLOWED_ATTR, SET_CONFIG_ALLOWED_ATTR);
       const hookEvent = {
@@ -973,9 +1198,10 @@
         forceKeepAttr: void 0
       };
       let l6 = attributes.length;
-      const lcTag = transformCaseFunc(currentNode.nodeName);
+      const lcTag = transformCaseFunc(_readNodeName(currentNode));
       while (l6--) {
         const attr = attributes[l6];
+        if (!attr) continue;
         const name = attr.name, namespaceURI = attr.namespaceURI, attrValue = attr.value;
         const lcName = transformCaseFunc(name);
         const initValue = attrValue;
@@ -992,11 +1218,7 @@
           value2 = SANITIZE_NAMED_PROPS_PREFIX + value2;
           recreatedNamedProp = true;
         }
-        if (SAFE_FOR_XML && regExpTest(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i, value2)) {
-          _removeAttribute(name, currentNode, attr);
-          continue;
-        }
-        if (lcName === "attributename" && stringMatch(value2, "href")) {
+        if (_isUnsafeAttributeValue(name, value2)) {
           _removeAttribute(name, currentNode, attr);
           continue;
         }
@@ -1022,23 +1244,43 @@
       _executeHooks(hooks.afterSanitizeAttributes, currentNode, null);
       _handleHookDetachedNode(currentNode, root4);
     };
+    const _sanitizeNode = function _sanitizeNode2(node2, root4) {
+      _sanitizeElements(node2, root4);
+      _sanitizeAttributes(node2, root4);
+      if (_isDocumentFragment(node2.content)) _sanitizeShadowDOM2(node2.content);
+    };
+    const _sanitizeMirrorCopies = function _sanitizeMirrorCopies2(root4) {
+      var _root$querySelectorAl3;
+      if (!ALLOWED_TAGS.selectedcontent && !extraTagCheck) return;
+      const mirrors = (_root$querySelectorAl3 = root4.querySelectorAll) === null || _root$querySelectorAl3 === void 0 ? void 0 : _root$querySelectorAl3.call(root4, "selectedcontent");
+      if (!mirrors || mirrors.length === 0) return;
+      arrayForEach(arraySlice(mirrors), (mirror) => {
+        const iterator = _createNodeIterator(mirror);
+        let node2 = iterator.nextNode();
+        while (node2 = iterator.nextNode()) _sanitizeNode(node2, mirror);
+      });
+    };
+    const _isSanitizedShadowRoot = function _isSanitizedShadowRoot2(shadowRoot) {
+      return SANITIZED_SHADOW_ROOTS !== null && setHas(SANITIZED_SHADOW_ROOTS, shadowRoot);
+    };
     const _sanitizeShadowDOM2 = function _sanitizeShadowDOM(fragment) {
+      if (SANITIZED_SHADOW_ROOTS) setAdd(SANITIZED_SHADOW_ROOTS, fragment);
       let shadowNode = null;
       const shadowIterator = _createNodeIterator(fragment);
       _executeHooks(hooks.beforeSanitizeShadowDOM, fragment, null);
       while (shadowNode = shadowIterator.nextNode()) {
         _executeHooks(hooks.uponSanitizeShadowNode, shadowNode, null);
-        _sanitizeElements(shadowNode, fragment);
-        _sanitizeAttributes(shadowNode, fragment);
-        if (_isDocumentFragment(shadowNode.content)) _sanitizeShadowDOM2(shadowNode.content);
+        _sanitizeNode(shadowNode, fragment);
         if (_readNodeType(shadowNode) === NODE_TYPE.element) {
           const innerSr = getShadowRoot(shadowNode);
-          if (_isDocumentFragment(innerSr)) {
+          if (_isDocumentFragment(innerSr) && !_isSanitizedShadowRoot(innerSr)) {
             _sanitizeAttachedShadowRoots(innerSr);
             _sanitizeShadowDOM2(innerSr);
           }
         }
       }
+      _sanitizeMirrorCopies(fragment);
+      if (SAFE_FOR_TEMPLATES) _scrubOwnCharacterData(fragment);
       _executeHooks(hooks.afterSanitizeShadowDOM, fragment, null);
     };
     const _sanitizeAttachedShadowRoots = function _sanitizeAttachedShadowRoots2(root4) {
@@ -1049,7 +1291,7 @@
       while (stack.length > 0) {
         const item = stack.pop();
         if (item.shadow) {
-          _sanitizeShadowDOM2(item.shadow);
+          if (!_isSanitizedShadowRoot(item.shadow)) _sanitizeShadowDOM2(item.shadow);
           continue;
         }
         const node2 = item.node;
@@ -1081,14 +1323,13 @@
         }
       }
     };
-    DOMPurify.sanitize = function(dirty) {
+    const _sanitize = function _sanitize2(dirty) {
       let cfg = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
       let body = null;
       let importedNode = null;
       let currentNode = null;
       let returnNode = null;
-      IS_EMPTY_INPUT = !dirty;
-      if (IS_EMPTY_INPUT) dirty = "<!-->";
+      if (!dirty) dirty = "";
       if (typeof dirty !== "string" && !_isNode(dirty)) {
         dirty = stringifyValue(dirty);
         if (typeof dirty !== "string") throw typeErrorCreate("dirty is not a string, aborting");
@@ -1098,69 +1339,66 @@
         ALLOWED_TAGS = SET_CONFIG_ALLOWED_TAGS;
         ALLOWED_ATTR = SET_CONFIG_ALLOWED_ATTR;
       } else _parseConfig(cfg);
-      if (hooks.uponSanitizeElement.length > 0 || hooks.uponSanitizeAttribute.length > 0) ALLOWED_TAGS = clone(ALLOWED_TAGS);
-      if (hooks.uponSanitizeAttribute.length > 0) ALLOWED_ATTR = clone(ALLOWED_ATTR);
+      ACTIVE_CONFIG = CONFIG;
       DOMPurify.removed = [];
       const inPlace = IN_PLACE && typeof dirty !== "string" && _isNode(dirty);
+      let inPlaceNodes = [];
+      const outerTracking = inPlaceTree.saveTracking();
+      SANITIZED_SHADOW_ROOTS = _isNode(dirty) ? setCreate() : null;
       if (inPlace) {
-        _neutralizePatchLinkage(dirty);
+        inPlaceTree.neutralizePatchLinkage(dirty);
+        inPlaceNodes = inPlaceTree.collectLiveNodes(dirty);
         const nn3 = _readNodeName(dirty);
         if (typeof nn3 === "string") {
           const tagName = transformCaseFunc(nn3);
           if (!ALLOWED_TAGS[tagName] || FORBID_TAGS[tagName]) {
-            _neutralizeRoot(dirty);
+            inPlaceTree.failClosed(dirty, inPlaceNodes);
             throw typeErrorCreate("root node is forbidden and cannot be sanitized in-place");
           }
         }
         if (_isClobbered(dirty)) {
-          _neutralizeRoot(dirty);
+          inPlaceTree.failClosed(dirty, inPlaceNodes);
           throw typeErrorCreate("root node is clobbered and cannot be sanitized in-place");
         }
-        try {
-          _sanitizeAttachedShadowRoots(dirty);
-        } catch (error3) {
-          _neutralizeRoot(dirty);
-          throw error3;
-        }
+        inPlaceTree.startTracking();
       } else if (_isNode(dirty)) {
         body = _initDocument("<!---->");
-        importedNode = body.ownerDocument.importNode(dirty, true);
-        if (importedNode.nodeType === NODE_TYPE.element && importedNode.nodeName === "BODY") body = importedNode;
-        else if (importedNode.nodeName === "HTML") body = importedNode;
-        else body.appendChild(importedNode);
+        const scratchDocument = body.ownerDocument;
+        importedNode = scratchDocument.importNode(dirty, true);
+        const isHtmlElement = importedNode.nodeType === NODE_TYPE.element && _readNamespaceURI(importedNode) === HTML_NAMESPACE;
+        if (isHtmlElement && scratchDocument.body && importedNode.nodeName === "BODY") {
+          scratchDocument.documentElement.replaceChild(importedNode, scratchDocument.body);
+          body = importedNode;
+        } else if (isHtmlElement && importedNode.nodeName === "HTML") {
+          scratchDocument.replaceChild(importedNode, scratchDocument.documentElement);
+          body = importedNode;
+        } else body.appendChild(importedNode);
         _sanitizeAttachedShadowRoots(body);
       } else {
-        if (!RETURN_DOM && !SAFE_FOR_TEMPLATES && !WHOLE_DOCUMENT && dirty.indexOf("<") === -1) return trustedTypesPolicy && RETURN_TRUSTED_TYPE ? _createTrustedHTML(dirty) : dirty;
+        if (!RETURN_DOM && !SAFE_FOR_TEMPLATES && !WHOLE_DOCUMENT && dirty.indexOf("<") === -1) return _signOutput(dirty);
         body = _initDocument(dirty);
         if (!body) return RETURN_DOM ? null : RETURN_TRUSTED_TYPE ? emptyHTML : "";
       }
-      if (body && FORCE_BODY) _forceRemove(body.firstChild);
       const walkRoot = inPlace ? dirty : body;
+      let mirrorObserver = null;
       try {
-        const nodeIterator = _createNodeIterator(walkRoot);
-        while (currentNode = nodeIterator.nextNode()) {
-          _sanitizeElements(currentNode, walkRoot);
-          _sanitizeAttributes(currentNode, walkRoot);
-          if (_isDocumentFragment(currentNode.content)) _sanitizeShadowDOM2(currentNode.content);
-        }
-      } catch (error3) {
         if (inPlace) {
-          _neutralizeRoot(dirty);
-          arrayForEach(DOMPurify.removed, (entry) => {
-            if (entry.element) _neutralizeSubtree(entry.element);
-          });
+          mirrorObserver = inPlaceTree.observeMirrorTargets(inPlaceNodes);
+          _sanitizeAttachedShadowRoots(dirty);
         }
+        const nodeIterator = _createNodeIterator(walkRoot);
+        while (currentNode = nodeIterator.nextNode()) _sanitizeNode(currentNode, walkRoot);
+        if (inPlace) inPlaceTree.sanitizeUnvisitedNodes(dirty, inPlaceNodes);
+        else _sanitizeMirrorCopies(body);
+      } catch (error3) {
+        if (inPlace) inPlaceTree.failClosed(dirty, inPlaceNodes);
         throw error3;
+      } finally {
+        if (mirrorObserver) inPlaceTree.neutralizeMirrorCopies(mirrorObserver);
+        inPlaceTree.restoreTracking(outerTracking);
       }
       if (inPlace) {
-        let rootWasRemoved = false;
-        arrayForEach(DOMPurify.removed, (entry) => {
-          if (entry.element) {
-            if (entry.element === dirty) rootWasRemoved = true;
-            _neutralizeSubtree(entry.element);
-          }
-        });
-        if (rootWasRemoved) throw typeErrorCreate("a node selected for removal could not be safely returned; refusing to sanitize in place");
+        if (inPlaceTree.neutralizeDiscarded(dirty, inPlaceNodes)) throw typeErrorCreate("a node selected for removal could not be safely returned; refusing to sanitize in place");
         if (SAFE_FOR_TEMPLATES) _scrubTemplateExpressions2(dirty);
         return dirty;
       }
@@ -1173,10 +1411,31 @@
         if (ALLOWED_ATTR.shadowroot || ALLOWED_ATTR.shadowrootmode) returnNode = importNode.call(originalDocument, returnNode, true);
         return returnNode;
       }
+      if (SAFE_FOR_TEMPLATES) _scrubOwnCharacterData(body);
       let serializedHTML = WHOLE_DOCUMENT ? body.outerHTML : body.innerHTML;
       if (WHOLE_DOCUMENT && ALLOWED_TAGS["!doctype"] && body.ownerDocument && body.ownerDocument.doctype && body.ownerDocument.doctype.name && regExpTest(DOCTYPE_NAME, body.ownerDocument.doctype.name)) serializedHTML = "<!DOCTYPE " + body.ownerDocument.doctype.name + ">\n" + serializedHTML;
-      if (SAFE_FOR_TEMPLATES) serializedHTML = _stripTemplateExpressions(serializedHTML);
-      return trustedTypesPolicy && RETURN_TRUSTED_TYPE ? _createTrustedHTML(serializedHTML) : serializedHTML;
+      return _signOutput(serializedHTML);
+    };
+    DOMPurify.sanitize = function(dirty) {
+      let cfg = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
+      const outerConfig = ACTIVE_CONFIG;
+      const outerTags = ALLOWED_TAGS;
+      const outerAttr = ALLOWED_ATTR;
+      const outerRemoved = DOMPurify.removed;
+      const outerShadowRoots = SANITIZED_SHADOW_ROOTS;
+      ACTIVE_CONFIG = null;
+      try {
+        return _sanitize(dirty, cfg);
+      } finally {
+        ACTIVE_CONFIG = outerConfig;
+        SANITIZED_SHADOW_ROOTS = outerShadowRoots;
+        if (outerConfig) {
+          if (!SET_CONFIG) _parseConfig(outerConfig);
+          ALLOWED_TAGS = outerTags;
+          ALLOWED_ATTR = outerAttr;
+          DOMPurify.removed = outerRemoved;
+        }
+      }
     };
     DOMPurify.setConfig = function() {
       let cfg = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
@@ -1197,6 +1456,7 @@
       if (!CONFIG) _parseConfig({});
       const lcTag = transformCaseFunc(tag);
       const lcName = transformCaseFunc(attr);
+      if (typeof value2 === "string" && (_isUnsafeAttributeValue(attr, value2) || !ALLOW_SELF_CLOSE_IN_ATTR && regExpTest(SELF_CLOSING_TAG, value2))) return false;
       return _isValidAttribute(lcTag, lcName, value2);
     };
     DOMPurify.addHook = function(entryPoint, hookFunction) {
@@ -1221,7 +1481,7 @@
     };
     return DOMPurify;
   }
-  var entries, setPrototypeOf, isFrozen, getPrototypeOf, getOwnPropertyDescriptor, freeze, seal, create, _ref, apply, construct, arrayForEach, arrayLastIndexOf, arrayPop, arrayPush, arraySplice, arrayIsArray, stringToLowerCase, stringToString, stringMatch, stringReplace, stringIndexOf, stringTrim, numberToString, booleanToString, bigintToString, symbolToString, objectHasOwnProperty, objectToString, regExpTest, typeErrorCreate, html$1, svg$1, svgFilters, svgDisallowed, mathMl$1, mathMlDisallowed, text, html, svg, mathMl, xml, MUSTACHE_EXPR, ERB_EXPR, TMPLIT_EXPR, DATA_ATTR, ARIA_ATTR, IS_ALLOWED_URI, IS_SCRIPT_OR_DATA, ATTR_WHITESPACE, DOCTYPE_NAME, CUSTOM_ELEMENT, ELEMENT_MARKUP_PROBE, COMMENT_MARKUP_PROBE, FALLBACK_TAG_CLOSE, SELF_CLOSING_TAG, NODE_TYPE, LITERAL_TEXT_ELEMENT_NAMES, LITERAL_TEXT_ELEMENTS, LITERAL_TEXT_CLOSE, getGlobal, _createTrustedTypesPolicy, _createHooksMap, _resolveSetOption, _resolveObjectOption, purify_default;
+  var entries, objectKeys, setPrototypeOf, getPrototypeOf, getOwnPropertyDescriptor, freeze, seal, create, apply, construct, NODE_TYPE, arrayForEach, arrayLastIndexOf, arrayPop, arrayPush, arraySlice, arraySplice, arrayIsArray, setCreate, setAdd, setHas, setDelete, mapCreate, mapGet, mapSet, stringToLowerCase, stringToString, stringMatch, stringReplace, stringIndexOf, stringTrim, numberToString, booleanToString, bigintToString, symbolToString, objectHasOwnProperty, objectToString, regExpTestRaw, regExpTest, typeErrorCreate, html$1, svg$1, svgFilters, svgDisallowed, mathMl$1, mathMlDisallowed, text, html, svg, mathMl, xml, MUSTACHE_EXPR, ERB_EXPR, TMPLIT_EXPR, TMPL_MARKER, TMPL_MARKER_TRAILING, NON_WHITESPACE, NUL, DATA_ATTR, ARIA_ATTR, IS_ALLOWED_URI, IS_SCRIPT_OR_DATA, ATTR_WHITESPACE, DOCTYPE_NAME, CUSTOM_ELEMENT, ELEMENT_MARKUP_PROBE, COMMENT_MARKUP_PROBE, COMMENT_UNSAFE, FALLBACK_TAG_CLOSE, SELF_CLOSING_TAG, ATTR_VALUE_BREAKOUT, LEADING_WHITESPACE, LITERAL_TEXT_ELEMENTS, ESCAPABLE_TEXT_ELEMENTS, VOID_ELEMENTS, getGlobal, _createTrustedTypesPolicy, _createHooksMap, _resolveSetOption, _resolveObjectOption, purify_default;
   var init_purify_es = __esm({
     "node_modules/dompurify/dist/purify.es.mjs"() {
       AsyncGenerator.prototype["function" == typeof Symbol && Symbol.asyncIterator || "@@asyncIterator"] = function() {
@@ -1234,38 +1494,37 @@
         return this._invoke("return", e3);
       };
       entries = Object.entries;
+      objectKeys = Object.keys;
       setPrototypeOf = Object.setPrototypeOf;
-      isFrozen = Object.isFrozen;
       getPrototypeOf = Object.getPrototypeOf;
       getOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
       freeze = Object.freeze;
       seal = Object.seal;
       create = Object.create;
-      _ref = typeof Reflect !== "undefined" && Reflect;
-      apply = _ref.apply;
-      construct = _ref.construct;
-      if (!freeze) freeze = function freeze2(x7) {
-        return x7;
-      };
-      if (!seal) seal = function seal2(x7) {
-        return x7;
-      };
-      if (!apply) apply = function apply2(func, thisArg) {
-        for (var _len = arguments.length, args = new Array(_len > 2 ? _len - 2 : 0), _key = 2; _key < _len; _key++) args[_key - 2] = arguments[_key];
-        return func.apply(thisArg, args);
-      };
-      if (!construct) construct = function construct2(Func) {
-        for (var _len2 = arguments.length, args = new Array(_len2 > 1 ? _len2 - 1 : 0), _key2 = 1; _key2 < _len2; _key2++) args[_key2 - 1] = arguments[_key2];
-        return new Func(...args);
+      apply = Reflect.apply;
+      construct = Reflect.construct;
+      NODE_TYPE = {
+        element: 1,
+        text: 3,
+        processingInstruction: 7,
+        comment: 8,
+        document: 9,
+        documentFragment: 11
       };
       arrayForEach = unapply(Array.prototype.forEach);
-      Array.prototype.indexOf;
       arrayLastIndexOf = unapply(Array.prototype.lastIndexOf);
       arrayPop = unapply(Array.prototype.pop);
       arrayPush = unapply(Array.prototype.push);
-      Array.prototype.slice;
+      arraySlice = unapply(Array.prototype.slice);
       arraySplice = unapply(Array.prototype.splice);
       arrayIsArray = Array.isArray;
+      setCreate = unconstruct(Set);
+      setAdd = unapply(Set.prototype.add);
+      setHas = unapply(Set.prototype.has);
+      setDelete = unapply(Set.prototype.delete);
+      mapCreate = unconstruct(Map);
+      mapGet = unapply(Map.prototype.get);
+      mapSet = unapply(Map.prototype.set);
       stringToLowerCase = unapply(String.prototype.toLowerCase);
       stringToString = unapply(String.prototype.toString);
       stringMatch = unapply(String.prototype.match);
@@ -1278,7 +1537,11 @@
       symbolToString = typeof Symbol === "undefined" ? null : unapply(Symbol.prototype.toString);
       objectHasOwnProperty = unapply(Object.prototype.hasOwnProperty);
       objectToString = unapply(Object.prototype.toString);
-      regExpTest = unapply(RegExp.prototype.test);
+      regExpTestRaw = RegExp.prototype.test;
+      regExpTest = function regExpTest2(regExp, value2) {
+        if (regExp instanceof RegExp) regExp.lastIndex = 0;
+        return apply(regExpTestRaw, regExp, [value2]);
+      };
       typeErrorCreate = unconstruct(TypeError);
       html$1 = freeze([
         "a",
@@ -1415,8 +1678,6 @@
         "defs",
         "desc",
         "ellipse",
-        "enterkeyhint",
-        "exportparts",
         "filter",
         "font",
         "g",
@@ -1424,14 +1685,12 @@
         "glyphref",
         "hkern",
         "image",
-        "inputmode",
         "line",
         "lineargradient",
         "marker",
         "mask",
         "metadata",
         "mpath",
-        "part",
         "path",
         "pattern",
         "polygon",
@@ -1547,7 +1806,6 @@
         "semantics",
         "annotation",
         "annotation-xml",
-        "mprescripts",
         "none"
       ]);
       text = freeze(["#text"]);
@@ -1931,6 +2189,10 @@
       MUSTACHE_EXPR = seal(/{{[\w\W]*|^[\w\W]*}}/g);
       ERB_EXPR = seal(/<%[\w\W]*|^[\w\W]*%>/g);
       TMPLIT_EXPR = seal(/\${[\w\W]*/g);
+      TMPL_MARKER = seal(/{{|}}|\${|<%|%>/);
+      TMPL_MARKER_TRAILING = seal(/[{}%$<]+$/g);
+      NON_WHITESPACE = seal(/[^\t\n\f\r ]/);
+      NUL = seal(/\u0000/g);
       DATA_ATTR = seal(/^data-[\-\w.\u00B7-\uFFFF]+$/);
       ARIA_ATTR = seal(/^aria-[\-\w]+$/);
       IS_ALLOWED_URI = seal(/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i);
@@ -1940,23 +2202,12 @@
       CUSTOM_ELEMENT = seal(/^[a-z][.\w]*(-[.\w]+)+$/i);
       ELEMENT_MARKUP_PROBE = seal(/<[/\w!]/g);
       COMMENT_MARKUP_PROBE = seal(/<[/\w]/g);
+      COMMENT_UNSAFE = seal(/<[/\w]|^-?>|--!?>|<!-$/g);
       FALLBACK_TAG_CLOSE = seal(/<\/no(script|embed|frames)/i);
       SELF_CLOSING_TAG = seal(/\/>/i);
-      NODE_TYPE = {
-        element: 1,
-        attribute: 2,
-        text: 3,
-        cdataSection: 4,
-        entityReference: 5,
-        entityNode: 6,
-        processingInstruction: 7,
-        comment: 8,
-        document: 9,
-        documentType: 10,
-        documentFragment: 11,
-        notation: 12
-      };
-      LITERAL_TEXT_ELEMENT_NAMES = [
+      ATTR_VALUE_BREAKOUT = seal(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i);
+      LEADING_WHITESPACE = seal(/^[\r\n\t ]+/);
+      LITERAL_TEXT_ELEMENTS = freeze(addToSet({}, [
         "style",
         "script",
         "xmp",
@@ -1965,15 +2216,28 @@
         "noframes",
         "plaintext",
         "noscript"
-      ];
-      LITERAL_TEXT_ELEMENTS = freeze(addToSet({}, LITERAL_TEXT_ELEMENT_NAMES));
-      LITERAL_TEXT_CLOSE = (function() {
-        const map6 = {};
-        arrayForEach(LITERAL_TEXT_ELEMENT_NAMES, (name) => {
-          map6[name] = seal(new RegExp("</" + name + "(?=[\\t\\n\\f\\r />])", "i"));
-        });
-        return freeze(map6);
-      })();
+      ]));
+      ESCAPABLE_TEXT_ELEMENTS = freeze(addToSet({}, ["textarea", "title"]));
+      VOID_ELEMENTS = freeze(addToSet({}, [
+        "area",
+        "base",
+        "basefont",
+        "bgsound",
+        "br",
+        "col",
+        "embed",
+        "frame",
+        "hr",
+        "img",
+        "input",
+        "keygen",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr"
+      ]));
       getGlobal = function getGlobal2() {
         return typeof window === "undefined" ? null : window;
       };
@@ -2011,11 +2275,11 @@
         };
       };
       _resolveSetOption = function _resolveSetOption2(cfg, key, fallback, options2) {
-        return objectHasOwnProperty(cfg, key) && arrayIsArray(cfg[key]) ? addToSet(options2.base ? clone(options2.base) : {}, cfg[key], options2.transform) : fallback;
+        return objectHasOwnProperty(cfg, key) && arrayIsArray(cfg[key]) ? addToSet(options2.base ? cloneSet(options2.base) : {}, cfg[key], options2.transform) : fallback;
       };
-      _resolveObjectOption = function _resolveObjectOption2(cfg, key, makeFallback) {
+      _resolveObjectOption = function _resolveObjectOption2(cfg, key, fallback) {
         const value2 = objectHasOwnProperty(cfg, key) ? cfg[key] : void 0;
-        return value2 && typeof value2 === "object" ? clone(value2) : makeFallback();
+        return value2 && typeof value2 === "object" ? clone(value2) : fallback;
       };
       purify_default = createDOMPurify();
     }
@@ -2176,8 +2440,8 @@
       }
     }
   }
-  function defineFunctionBuilders(_ref2) {
-    var type3 = _ref2.type, htmlBuilder3 = _ref2.htmlBuilder, mathmlBuilder3 = _ref2.mathmlBuilder;
+  function defineFunctionBuilders(_ref) {
+    var type3 = _ref.type, htmlBuilder3 = _ref.htmlBuilder, mathmlBuilder3 = _ref.mathmlBuilder;
     if (htmlBuilder3) {
       _htmlGroupBuilders[type3] = htmlBuilder3;
     }
@@ -2530,8 +2794,8 @@
       throw new Error("Bug: The leftright ParseNode wasn't fully parsed.");
     }
   }
-  function defineEnvironment(_ref2) {
-    var type3 = _ref2.type, names = _ref2.names, props = _ref2.props, handler2 = _ref2.handler, htmlBuilder3 = _ref2.htmlBuilder, mathmlBuilder3 = _ref2.mathmlBuilder;
+  function defineEnvironment(_ref) {
+    var type3 = _ref.type, names = _ref.names, props = _ref.props, handler2 = _ref.handler, htmlBuilder3 = _ref.htmlBuilder, mathmlBuilder3 = _ref.mathmlBuilder;
     var data6 = {
       type: type3,
       numArgs: props.numArgs || 0,
@@ -2574,8 +2838,8 @@
       return !name.includes("*");
     }
   }
-  function parseArray(parser34, _ref2, style3) {
-    var hskipBeforeAndAfter = _ref2.hskipBeforeAndAfter, addJot = _ref2.addJot, cols = _ref2.cols, arraystretch = _ref2.arraystretch, colSeparationType = _ref2.colSeparationType, autoTag = _ref2.autoTag, singleRow = _ref2.singleRow, emptySingleRow = _ref2.emptySingleRow, maxNumCols = _ref2.maxNumCols, leqno = _ref2.leqno;
+  function parseArray(parser34, _ref, style3) {
+    var hskipBeforeAndAfter = _ref.hskipBeforeAndAfter, addJot = _ref.addJot, cols = _ref.cols, arraystretch = _ref.arraystretch, colSeparationType = _ref.colSeparationType, autoTag = _ref.autoTag, singleRow = _ref.singleRow, emptySingleRow = _ref.emptySingleRow, maxNumCols = _ref.maxNumCols, leqno = _ref.leqno;
     parser34.gullet.beginGroup();
     if (!singleRow) {
       parser34.gullet.macros.set("\\cr", "\\\\\\relax");
@@ -8552,8 +8816,8 @@
         type: "accentUnder",
         names: ["\\underleftarrow", "\\underrightarrow", "\\underleftrightarrow", "\\undergroup", "\\underlinesegment", "\\utilde"],
         numArgs: 1,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var base = args[0];
           return {
             type: "accentUnder",
@@ -8630,8 +8894,8 @@
         ],
         numArgs: 1,
         numOptionalArgs: 1,
-        handler(_ref2, args, optArgs) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args, optArgs) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           return {
             type: "xArrow",
             mode: parser34.mode,
@@ -8722,8 +8986,8 @@
         names: ["\\mathord", "\\mathbin", "\\mathrel", "\\mathopen", "\\mathclose", "\\mathpunct", "\\mathinner"],
         numArgs: 1,
         primitive: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var body = args[0];
           return {
             type: "mclass",
@@ -8808,8 +9072,8 @@
         names: ["\\pmb"],
         numArgs: 1,
         allowedInText: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           return {
             type: "pmb",
             mode: parser34.mode,
@@ -8858,8 +9122,8 @@
         type: "cdlabel",
         names: ["\\\\cdleft", "\\\\cdright"],
         numArgs: 1,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           return {
             type: "cdlabel",
             mode: parser34.mode,
@@ -8916,8 +9180,8 @@
         names: ["\\@char"],
         numArgs: 1,
         allowedInText: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           var arg = assertNodeType(args[0], "ordgroup");
           var number7 = assertCharacterGroup(arg, "\\@char has non-numeric argument");
           var code = parseInt(number7);
@@ -8955,8 +9219,8 @@
         numArgs: 2,
         allowedInText: true,
         argTypes: ["color", "original"],
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           var color2 = assertNodeType(args[0], "color-token").color;
           var body = args[1];
           return {
@@ -8994,8 +9258,8 @@
         numArgs: 0,
         numOptionalArgs: 0,
         allowedInText: true,
-        handler(_ref2, args, optArgs) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args, optArgs) {
+          var parser34 = _ref.parser;
           var size4 = parser34.gullet.future().text === "[" ? parser34.parseSizeGroup(true) : null;
           var newLine = !parser34.settings.displayMode || !parser34.settings.useStrictBehavior("newLineInDisplayMode", "In LaTeX, \\\\ or \\newline does nothing in display mode");
           return {
@@ -9079,8 +9343,8 @@
         ],
         numArgs: 0,
         allowedInText: true,
-        handler(_ref2) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           parser34.consumeSpaces();
           var token2 = parser34.fetch();
           if (globalMap[token2.text]) {
@@ -10107,8 +10371,8 @@
         numArgs: 2,
         allowedInText: true,
         argTypes: ["color", "hbox"],
-        handler(_ref2, args, optArgs) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args, optArgs) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var color2 = assertNodeType(args[0], "color-token").color;
           var body = args[1];
           return {
@@ -10961,8 +11225,8 @@
         names: ["\\begin", "\\end"],
         numArgs: 1,
         argTypes: ["text"],
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var nameGroup = args[0];
           if (nameGroup.type !== "ordgroup") {
             throw new ParseError("Invalid environment name", nameGroup);
@@ -11034,8 +11298,8 @@
         ],
         numArgs: 1,
         allowedInArgument: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var body = normalizeArgument(args[0]);
           var func = funcName in fontAliases ? fontAliases[funcName] : funcName;
           return {
@@ -11270,8 +11534,8 @@
         ],
         numArgs: 2,
         allowedInArgument: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var numer = args[0];
           var denom = args[1];
           var hasBarLine;
@@ -11555,8 +11819,8 @@
         type: "horizBrace",
         names: ["\\overbrace", "\\underbrace", "\\overbracket", "\\underbracket"],
         numArgs: 1,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           return {
             type: "horizBrace",
             mode: parser34.mode,
@@ -11574,8 +11838,8 @@
         numArgs: 2,
         argTypes: ["url", "original"],
         allowedInText: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser;
           var body = args[1];
           var href = assertNodeType(args[0], "url").url;
           if (!parser34.settings.isTrusted({
@@ -11652,8 +11916,8 @@
         argTypes: ["text"],
         allowedInText: true,
         primitive: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           return {
             type: "hbox",
             mode: parser34.mode,
@@ -11674,9 +11938,9 @@
         numArgs: 2,
         argTypes: ["raw", "original"],
         allowedInText: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
-          _ref2.token;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
+          _ref.token;
           var value2 = assertNodeType(args[0], "raw").string;
           var body = args[1];
           if (parser34.settings.strict) {
@@ -11777,8 +12041,8 @@
         numArgs: 2,
         allowedInArgument: true,
         allowedInText: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser;
           return {
             type: "htmlmathml",
             mode: parser34.mode,
@@ -11823,8 +12087,8 @@
         numOptionalArgs: 1,
         argTypes: ["raw", "url"],
         allowedInText: false,
-        handler: (_ref2, args, optArgs) => {
-          var parser34 = _ref2.parser;
+        handler: (_ref, args, optArgs) => {
+          var parser34 = _ref.parser;
           var width3 = {
             number: 0,
             unit: "em"
@@ -11935,8 +12199,8 @@
         argTypes: ["size"],
         primitive: true,
         allowedInText: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var size4 = assertNodeType(args[0], "size");
           if (parser34.settings.strict) {
             var mathFunction = funcName[1] === "m";
@@ -11973,8 +12237,8 @@
         names: ["\\mathllap", "\\mathrlap", "\\mathclap"],
         numArgs: 1,
         allowedInText: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var body = args[0];
           return {
             type: "lap",
@@ -12018,8 +12282,8 @@
         numArgs: 0,
         allowedInText: true,
         allowedInMath: false,
-        handler(_ref2, args) {
-          var funcName = _ref2.funcName, parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var funcName = _ref.funcName, parser34 = _ref.parser;
           var outerMode = parser34.mode;
           parser34.switchMode("math");
           var close2 = funcName === "\\(" ? "\\)" : "$";
@@ -12065,8 +12329,8 @@
         names: ["\\mathchoice"],
         numArgs: 4,
         primitive: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser;
           return {
             type: "mathchoice",
             mode: parser34.mode,
@@ -12305,8 +12569,8 @@
         type: "op",
         names: ["\\coprod", "\\bigvee", "\\bigwedge", "\\biguplus", "\\bigcap", "\\bigcup", "\\intop", "\\prod", "\\sum", "\\bigotimes", "\\bigoplus", "\\bigodot", "\\bigsqcup", "\\smallint", "\u220F", "\u2210", "\u2211", "\u22C0", "\u22C1", "\u22C2", "\u22C3", "\u2A00", "\u2A01", "\u2A02", "\u2A04", "\u2A06"],
         numArgs: 0,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var fName = funcName;
           if (fName.length === 1) {
             fName = singleCharBigOps[fName];
@@ -12493,8 +12757,8 @@
         type: "operatorname",
         names: ["\\operatorname@", "\\operatornamewithlimits"],
         numArgs: 1,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var body = args[0];
           return {
             type: "operatorname",
@@ -12525,8 +12789,8 @@
         type: "overline",
         names: ["\\overline"],
         numArgs: 1,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           var body = args[0];
           return {
             type: "overline",
@@ -12569,8 +12833,8 @@
         names: ["\\phantom"],
         numArgs: 1,
         allowedInText: true,
-        handler: (_ref2, args) => {
-          var parser34 = _ref2.parser;
+        handler: (_ref, args) => {
+          var parser34 = _ref.parser;
           var body = args[0];
           return {
             type: "phantom",
@@ -12621,8 +12885,8 @@
         numArgs: 2,
         argTypes: ["size", "hbox"],
         allowedInText: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           var amount = assertNodeType(args[0], "size").value;
           var body = args[1];
           return {
@@ -12651,8 +12915,8 @@
           return node2;
         }
       });
-      handler = (_ref2, args) => {
-        var parser34 = _ref2.parser;
+      handler = (_ref, args) => {
+        var parser34 = _ref.parser;
         return {
           type: "reflectbox",
           mode: parser34.mode,
@@ -12686,8 +12950,8 @@
         numArgs: 0,
         allowedInText: true,
         allowedInArgument: true,
-        handler(_ref2) {
-          var parser34 = _ref2.parser;
+        handler(_ref) {
+          var parser34 = _ref.parser;
           return {
             type: "internal",
             mode: parser34.mode
@@ -12702,8 +12966,8 @@
         allowedInText: true,
         allowedInMath: true,
         argTypes: ["size", "size", "size"],
-        handler(_ref2, args, optArgs) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args, optArgs) {
+          var parser34 = _ref.parser;
           var shift2 = optArgs[0];
           var width3 = assertNodeType(args[0], "size");
           var height2 = assertNodeType(args[1], "size");
@@ -12759,8 +13023,8 @@
         names: sizeFuncs,
         numArgs: 0,
         allowedInText: true,
-        handler: (_ref2, args) => {
-          var breakOnTokenText = _ref2.breakOnTokenText, funcName = _ref2.funcName, parser34 = _ref2.parser;
+        handler: (_ref, args) => {
+          var breakOnTokenText = _ref.breakOnTokenText, funcName = _ref.funcName, parser34 = _ref.parser;
           var body = parser34.parseExpression(false, breakOnTokenText);
           return {
             type: "sizing",
@@ -12785,8 +13049,8 @@
         numArgs: 1,
         numOptionalArgs: 1,
         allowedInText: true,
-        handler: (_ref2, args, optArgs) => {
-          var parser34 = _ref2.parser;
+        handler: (_ref, args, optArgs) => {
+          var parser34 = _ref.parser;
           var smashHeight = false;
           var smashDepth = false;
           var tbArg = optArgs[0] && assertNodeType(optArgs[0], "ordgroup");
@@ -12867,8 +13131,8 @@
         names: ["\\sqrt"],
         numArgs: 1,
         numOptionalArgs: 1,
-        handler(_ref2, args, optArgs) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args, optArgs) {
+          var parser34 = _ref.parser;
           var index = optArgs[0];
           var body = args[0];
           return {
@@ -12951,8 +13215,8 @@
         numArgs: 0,
         allowedInText: true,
         primitive: true,
-        handler(_ref2, args) {
-          var breakOnTokenText = _ref2.breakOnTokenText, funcName = _ref2.funcName, parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var breakOnTokenText = _ref.breakOnTokenText, funcName = _ref.funcName, parser34 = _ref.parser;
           var body = parser34.parseExpression(true, breakOnTokenText);
           var style3 = funcName.slice(1, funcName.length - 5);
           if (!isStyleStr(style3)) {
@@ -13339,8 +13603,8 @@
         argTypes: ["text"],
         allowedInArgument: true,
         allowedInText: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser, funcName = _ref2.funcName;
+        handler(_ref, args) {
+          var parser34 = _ref.parser, funcName = _ref.funcName;
           var body = args[0];
           return {
             type: "text",
@@ -13364,8 +13628,8 @@
         names: ["\\underline"],
         numArgs: 1,
         allowedInText: true,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           return {
             type: "underline",
             mode: parser34.mode,
@@ -13410,8 +13674,8 @@
         argTypes: ["original"],
         // In LaTeX, \vcenter can act only on a box.
         allowedInText: false,
-        handler(_ref2, args) {
-          var parser34 = _ref2.parser;
+        handler(_ref, args) {
+          var parser34 = _ref.parser;
           return {
             type: "vcenter",
             mode: parser34.mode,
@@ -24214,12 +24478,12 @@
 
   // node_modules/d3-selection/src/selection/clone.js
   function selection_cloneShallow() {
-    var clone8 = this.cloneNode(false), parent4 = this.parentNode;
-    return parent4 ? parent4.insertBefore(clone8, this.nextSibling) : clone8;
+    var clone7 = this.cloneNode(false), parent4 = this.parentNode;
+    return parent4 ? parent4.insertBefore(clone7, this.nextSibling) : clone7;
   }
   function selection_cloneDeep() {
-    var clone8 = this.cloneNode(true), parent4 = this.parentNode;
-    return parent4 ? parent4.insertBefore(clone8, this.nextSibling) : clone8;
+    var clone7 = this.cloneNode(true), parent4 = this.parentNode;
+    return parent4 ? parent4.insertBefore(clone7, this.nextSibling) : clone7;
   }
   function clone_default(deep) {
     return this.select(deep ? selection_cloneDeep : selection_cloneShallow);
@@ -31097,9 +31361,10 @@
     if (object3 == null) return false;
     if (Object.getPrototypeOf(object3) === null) return true;
     if (Object.prototype.toString.call(object3) !== "[object Object]") {
+      var _Object$getOwnPropert;
       const tag = object3[Symbol.toStringTag];
       if (tag == null) return false;
-      if (!Object.getOwnPropertyDescriptor(object3, Symbol.toStringTag)?.writable) return false;
+      if (!((_Object$getOwnPropert = Object.getOwnPropertyDescriptor(object3, Symbol.toStringTag)) === null || _Object$getOwnPropert === void 0 ? void 0 : _Object$getOwnPropert.writable)) return false;
       return object3.toString() === `[object ${tag}]`;
     }
     let proto = object3;
@@ -31111,20 +31376,51 @@
     }
   });
 
-  // node_modules/es-toolkit/dist/function/noop.mjs
-  function noop2() {
+  // node_modules/es-toolkit/dist/predicate/isLength.mjs
+  function isLength(value2) {
+    return Number.isSafeInteger(value2) && value2 >= 0;
   }
-  var init_noop2 = __esm({
-    "node_modules/es-toolkit/dist/function/noop.mjs"() {
+  var init_isLength = __esm({
+    "node_modules/es-toolkit/dist/predicate/isLength.mjs"() {
     }
   });
 
-  // node_modules/es-toolkit/dist/compat/_internal/getSymbols.mjs
-  function getSymbols(object3) {
-    return Object.getOwnPropertySymbols(object3).filter((symbol) => Object.prototype.propertyIsEnumerable.call(object3, symbol));
+  // node_modules/es-toolkit/dist/compat/predicate/isArrayLike.mjs
+  function isArrayLike(value2) {
+    return value2 != null && typeof value2 !== "function" && isLength(value2.length);
   }
-  var init_getSymbols = __esm({
-    "node_modules/es-toolkit/dist/compat/_internal/getSymbols.mjs"() {
+  var init_isArrayLike = __esm({
+    "node_modules/es-toolkit/dist/compat/predicate/isArrayLike.mjs"() {
+      init_isLength();
+    }
+  });
+
+  // node_modules/es-toolkit/dist/_internal/isUnsafeProperty.mjs
+  function isUnsafeProperty(key) {
+    return key === "__proto__";
+  }
+  var init_isUnsafeProperty = __esm({
+    "node_modules/es-toolkit/dist/_internal/isUnsafeProperty.mjs"() {
+    }
+  });
+
+  // node_modules/es-toolkit/dist/compat/_internal/hasOwn.mjs
+  function hasOwn(object3, key) {
+    return hasOwnProperty.call(object3, key);
+  }
+  var hasOwnProperty;
+  var init_hasOwn = __esm({
+    "node_modules/es-toolkit/dist/compat/_internal/hasOwn.mjs"() {
+      hasOwnProperty = Object.prototype.hasOwnProperty;
+    }
+  });
+
+  // node_modules/es-toolkit/dist/predicate/isPrimitive.mjs
+  function isPrimitive(value2) {
+    return value2 == null || typeof value2 !== "object" && typeof value2 !== "function";
+  }
+  var init_isPrimitive = __esm({
+    "node_modules/es-toolkit/dist/predicate/isPrimitive.mjs"() {
     }
   });
 
@@ -31187,40 +31483,13 @@
     }
   });
 
-  // node_modules/es-toolkit/dist/predicate/isLength.mjs
-  function isLength(value2) {
-    return Number.isSafeInteger(value2) && value2 >= 0;
+  // node_modules/es-toolkit/dist/compat/predicate/isBuffer.mjs
+  function isBuffer2(x7) {
+    return isBuffer(x7);
   }
-  var init_isLength = __esm({
-    "node_modules/es-toolkit/dist/predicate/isLength.mjs"() {
-    }
-  });
-
-  // node_modules/es-toolkit/dist/compat/predicate/isArrayLike.mjs
-  function isArrayLike(value2) {
-    return value2 != null && typeof value2 !== "function" && isLength(value2.length);
-  }
-  var init_isArrayLike = __esm({
-    "node_modules/es-toolkit/dist/compat/predicate/isArrayLike.mjs"() {
-      init_isLength();
-    }
-  });
-
-  // node_modules/es-toolkit/dist/_internal/isUnsafeProperty.mjs
-  function isUnsafeProperty(key) {
-    return key === "__proto__";
-  }
-  var init_isUnsafeProperty = __esm({
-    "node_modules/es-toolkit/dist/_internal/isUnsafeProperty.mjs"() {
-    }
-  });
-
-  // node_modules/es-toolkit/dist/predicate/isPrimitive.mjs
-  function isPrimitive(value2) {
-    return value2 == null || typeof value2 !== "object" && typeof value2 !== "function";
-  }
-  var init_isPrimitive = __esm({
-    "node_modules/es-toolkit/dist/predicate/isPrimitive.mjs"() {
+  var init_isBuffer2 = __esm({
+    "node_modules/es-toolkit/dist/compat/predicate/isBuffer.mjs"() {
+      init_isBuffer();
     }
   });
 
@@ -31233,21 +31502,42 @@
     }
   });
 
-  // node_modules/es-toolkit/dist/object/cloneDeepWith.mjs
-  function cloneDeepWith(obj, cloneValue) {
-    return cloneDeepWithImpl(obj, void 0, obj, /* @__PURE__ */ new Map(), cloneValue);
+  // node_modules/es-toolkit/dist/compat/predicate/isTypedArray.mjs
+  function isTypedArray2(x7) {
+    return isTypedArray(x7);
   }
-  function cloneDeepWithImpl(valueToClone, keyToClone, objectToClone, stack = /* @__PURE__ */ new Map(), cloneValue = void 0) {
-    const cloned = cloneValue?.(valueToClone, keyToClone, objectToClone, stack);
-    if (cloned !== void 0) return cloned;
+  var init_isTypedArray2 = __esm({
+    "node_modules/es-toolkit/dist/compat/predicate/isTypedArray.mjs"() {
+      init_isTypedArray();
+    }
+  });
+
+  // node_modules/es-toolkit/dist/compat/_internal/getSymbols.mjs
+  function getSymbols(object3) {
+    return Object.getOwnPropertySymbols(object3).filter((symbol) => Object.prototype.propertyIsEnumerable.call(object3, symbol));
+  }
+  var init_getSymbols = __esm({
+    "node_modules/es-toolkit/dist/compat/_internal/getSymbols.mjs"() {
+    }
+  });
+
+  // node_modules/es-toolkit/dist/compat/object/cloneDeepWith.mjs
+  function cloneDeepWith(obj, customizer) {
+    return cloneDeepWithImpl(obj, void 0, obj, /* @__PURE__ */ new Map(), customizer);
+  }
+  function cloneDeepWithImpl(valueToClone, keyToClone, objectToClone, stack, customizer) {
+    if (customizer != null) {
+      const cloned = customizer(valueToClone, keyToClone, objectToClone, stack);
+      if (cloned !== void 0) return cloned;
+    }
     if (isPrimitive(valueToClone)) return valueToClone;
     if (stack.has(valueToClone)) return stack.get(valueToClone);
     if (Array.isArray(valueToClone)) {
       const result = new Array(valueToClone.length);
       stack.set(valueToClone, result);
-      for (let i4 = 0; i4 < valueToClone.length; i4++) result[i4] = cloneDeepWithImpl(valueToClone[i4], i4, objectToClone, stack, cloneValue);
-      if (Object.hasOwn(valueToClone, "index")) result.index = valueToClone.index;
-      if (Object.hasOwn(valueToClone, "input")) result.input = valueToClone.input;
+      for (let i4 = 0; i4 < valueToClone.length; i4++) result[i4] = cloneDeepWithImpl(valueToClone[i4], i4, objectToClone, stack, customizer);
+      if (hasOwn(valueToClone, "index")) result.index = valueToClone.index;
+      if (hasOwn(valueToClone, "input")) result.input = valueToClone.input;
       return result;
     }
     if (valueToClone instanceof Date) return new Date(valueToClone.getTime());
@@ -31259,88 +31549,86 @@
     if (valueToClone instanceof Map) {
       const result = /* @__PURE__ */ new Map();
       stack.set(valueToClone, result);
-      for (const [key, value2] of valueToClone) result.set(key, cloneDeepWithImpl(value2, key, objectToClone, stack, cloneValue));
+      valueToClone.forEach((value2, key) => {
+        result.set(key, cloneDeepWithImpl(value2, key, objectToClone, stack, customizer));
+      });
       return result;
     }
     if (valueToClone instanceof Set) {
       const result = /* @__PURE__ */ new Set();
       stack.set(valueToClone, result);
-      for (const value2 of valueToClone) result.add(cloneDeepWithImpl(value2, void 0, objectToClone, stack, cloneValue));
+      valueToClone.forEach((value2) => {
+        result.add(cloneDeepWithImpl(value2, void 0, objectToClone, stack, customizer));
+      });
       return result;
     }
-    if (isBuffer(valueToClone)) return valueToClone.subarray();
-    if (isTypedArray(valueToClone)) {
+    if (isBuffer2(valueToClone)) return valueToClone.subarray();
+    if (isTypedArray2(valueToClone)) {
       const result = new (Object.getPrototypeOf(valueToClone)).constructor(valueToClone.length);
       stack.set(valueToClone, result);
-      for (let i4 = 0; i4 < valueToClone.length; i4++) result[i4] = cloneDeepWithImpl(valueToClone[i4], i4, objectToClone, stack, cloneValue);
+      for (let i4 = 0; i4 < valueToClone.length; i4++) result[i4] = cloneDeepWithImpl(valueToClone[i4], i4, objectToClone, stack, customizer);
       return result;
     }
     if (valueToClone instanceof ArrayBuffer || typeof SharedArrayBuffer !== "undefined" && valueToClone instanceof SharedArrayBuffer) return valueToClone.slice(0);
     if (valueToClone instanceof DataView) {
       const result = new DataView(valueToClone.buffer.slice(0), valueToClone.byteOffset, valueToClone.byteLength);
       stack.set(valueToClone, result);
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
+      copyProperties(result, valueToClone, objectToClone, stack, customizer);
       return result;
     }
     if (typeof File !== "undefined" && valueToClone instanceof File) {
       const result = new File([valueToClone], valueToClone.name, { type: valueToClone.type });
       stack.set(valueToClone, result);
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
+      copyProperties(result, valueToClone, objectToClone, stack, customizer);
       return result;
     }
     if (typeof Blob !== "undefined" && valueToClone instanceof Blob) {
       const result = new Blob([valueToClone], { type: valueToClone.type });
       stack.set(valueToClone, result);
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
+      copyProperties(result, valueToClone, objectToClone, stack, customizer);
       return result;
     }
-    if (valueToClone instanceof Error) {
-      const result = structuredClone(valueToClone);
-      stack.set(valueToClone, result);
-      result.message = valueToClone.message;
-      result.name = valueToClone.name;
-      result.stack = valueToClone.stack;
-      result.cause = valueToClone.cause;
-      result.constructor = valueToClone.constructor;
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
-      return result;
+    const tag = getTag(valueToClone);
+    if (tag === "[object Error]") {
+      if (valueToClone === objectToClone) return {};
+      return valueToClone;
     }
-    if (valueToClone instanceof Boolean) {
-      const result = new Boolean(valueToClone.valueOf());
-      stack.set(valueToClone, result);
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
-      return result;
+    switch (tag) {
+      case numberTag:
+      case stringTag:
+      case booleanTag: {
+        const result = new valueToClone.constructor(valueToClone.valueOf());
+        stack.set(valueToClone, result);
+        copyProperties(result, valueToClone, objectToClone, stack, customizer);
+        return result;
+      }
+      case argumentsTag: {
+        const result = {};
+        stack.set(valueToClone, result);
+        copyProperties(result, valueToClone, objectToClone, stack, customizer);
+        result.length = valueToClone.length;
+        result[Symbol.iterator] = valueToClone[Symbol.iterator];
+        return result;
+      }
     }
-    if (valueToClone instanceof Number) {
-      const result = new Number(valueToClone.valueOf());
+    if (typeof valueToClone === "object" && isCloneableObject(tag)) {
+      const result = tag === "[object Object]" && typeof valueToClone.constructor !== "function" ? {} : Object.create(Object.getPrototypeOf(valueToClone));
       stack.set(valueToClone, result);
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
-      return result;
-    }
-    if (valueToClone instanceof String) {
-      const result = new String(valueToClone.valueOf());
-      stack.set(valueToClone, result);
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
-      return result;
-    }
-    if (typeof valueToClone === "object" && isCloneableObject(valueToClone)) {
-      const result = Object.create(Object.getPrototypeOf(valueToClone));
-      stack.set(valueToClone, result);
-      copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
+      copyProperties(result, valueToClone, objectToClone, stack, customizer);
       return result;
     }
     return valueToClone;
   }
-  function copyProperties(target, source, objectToClone = target, stack, cloneValue) {
+  function copyProperties(target, source, objectToClone, stack, customizer) {
     const keys3 = [...Object.keys(source), ...getSymbols(source)];
     for (let i4 = 0; i4 < keys3.length; i4++) {
       const key = keys3[i4];
       const descriptor = Object.getOwnPropertyDescriptor(target, key);
-      if (descriptor == null || descriptor.writable) target[key] = cloneDeepWithImpl(source[key], key, objectToClone, stack, cloneValue);
+      if (descriptor == null || descriptor.writable) target[key] = cloneDeepWithImpl(source[key], key, objectToClone, stack, customizer);
     }
   }
-  function isCloneableObject(object3) {
-    switch (getTag(object3)) {
+  function isCloneableObject(tag) {
+    switch (tag) {
       case argumentsTag:
       case arrayTag:
       case arrayBufferTag:
@@ -31369,63 +31657,24 @@
     }
   }
   var init_cloneDeepWith = __esm({
-    "node_modules/es-toolkit/dist/object/cloneDeepWith.mjs"() {
+    "node_modules/es-toolkit/dist/compat/object/cloneDeepWith.mjs"() {
       init_isPrimitive();
-      init_isTypedArray();
       init_getSymbols();
       init_getTag();
       init_tags();
-      init_isBuffer();
-    }
-  });
-
-  // node_modules/es-toolkit/dist/compat/object/cloneDeepWith.mjs
-  function cloneDeepWith2(obj, customizer) {
-    return cloneDeepWith(obj, (value2, key, object3, stack) => {
-      const cloned = customizer?.(value2, key, object3, stack);
-      if (cloned !== void 0) return cloned;
-      if (typeof obj !== "object") return;
-      if (getTag(obj) === "[object Object]" && typeof obj.constructor !== "function") {
-        const result = {};
-        stack.set(obj, result);
-        copyProperties(result, obj, object3, stack);
-        return result;
-      }
-      switch (Object.prototype.toString.call(obj)) {
-        case numberTag:
-        case stringTag:
-        case booleanTag: {
-          const result = new obj.constructor(obj?.valueOf());
-          copyProperties(result, obj);
-          return result;
-        }
-        case argumentsTag: {
-          const result = {};
-          copyProperties(result, obj);
-          result.length = obj.length;
-          result[Symbol.iterator] = obj[Symbol.iterator];
-          return result;
-        }
-        default:
-          return;
-      }
-    });
-  }
-  var init_cloneDeepWith2 = __esm({
-    "node_modules/es-toolkit/dist/compat/object/cloneDeepWith.mjs"() {
-      init_getTag();
-      init_tags();
-      init_cloneDeepWith();
+      init_hasOwn();
+      init_isBuffer2();
+      init_isTypedArray2();
     }
   });
 
   // node_modules/es-toolkit/dist/compat/object/cloneDeep.mjs
   function cloneDeep(obj) {
-    return cloneDeepWith2(obj);
+    return cloneDeepWith(obj);
   }
   var init_cloneDeep = __esm({
     "node_modules/es-toolkit/dist/compat/object/cloneDeep.mjs"() {
-      init_cloneDeepWith2();
+      init_cloneDeepWith();
     }
   });
 
@@ -31459,19 +31708,9 @@
     }
   });
 
-  // node_modules/es-toolkit/dist/compat/predicate/isTypedArray.mjs
-  function isTypedArray2(x7) {
-    return isTypedArray(x7);
-  }
-  var init_isTypedArray2 = __esm({
-    "node_modules/es-toolkit/dist/compat/predicate/isTypedArray.mjs"() {
-      init_isTypedArray();
-    }
-  });
-
   // node_modules/es-toolkit/dist/compat/_internal/isPrototype.mjs
   function isPrototype(value2) {
-    const constructor = value2?.constructor;
+    const constructor = value2 === null || value2 === void 0 ? void 0 : value2.constructor;
     return value2 === (typeof constructor === "function" ? constructor.prototype : Object.prototype);
   }
   var init_isPrototype = __esm({
@@ -31506,7 +31745,7 @@
     if (!isCloneableObject2(obj)) return {};
     if (isArray(obj)) {
       const result2 = Array.from(obj);
-      if (obj.length > 0 && typeof obj[0] === "string" && Object.hasOwn(obj, "index")) {
+      if (obj.length > 0 && typeof obj[0] === "string" && hasOwn(obj, "index")) {
         result2.index = obj.index;
         result2.input = obj.input;
       }
@@ -31530,17 +31769,17 @@
     }
     if (tag === "[object Boolean]" || tag === "[object Number]" || tag === "[object String]") {
       const Ctor = obj.constructor;
-      const clone8 = new Ctor(obj.valueOf());
-      if (tag === "[object String]") cloneStringObjectProperties(clone8, obj);
-      else copyOwnProperties(clone8, obj);
-      return clone8;
+      const clone7 = new Ctor(obj.valueOf());
+      if (tag === "[object String]") cloneStringObjectProperties(clone7, obj);
+      else copyOwnProperties(clone7, obj);
+      return clone7;
     }
     if (tag === "[object Date]") return new Date(Number(obj));
     if (tag === "[object RegExp]") {
       const regExp = obj;
-      const clone8 = new RegExp(regExp.source, regExp.flags);
-      clone8.lastIndex = regExp.lastIndex;
-      return clone8;
+      const clone7 = new RegExp(regExp.source, regExp.flags);
+      clone7.lastIndex = regExp.lastIndex;
+      return clone7;
     }
     if (tag === "[object Symbol]") return Object(Symbol.prototype.valueOf.call(obj));
     if (tag === "[object Map]") {
@@ -31603,7 +31842,7 @@
     }
   }
   function copyOwnProperties(target, source) {
-    for (const key in source) if (Object.hasOwn(source, key)) target[key] = source[key];
+    for (const key in source) if (hasOwn(source, key)) target[key] = source[key];
   }
   function copySymbolProperties(target, source) {
     const symbols2 = Object.getOwnPropertySymbols(source);
@@ -31614,7 +31853,7 @@
   }
   function cloneStringObjectProperties(target, source) {
     const stringLength = source.valueOf().length;
-    for (const key in source) if (Object.hasOwn(source, key) && (Number.isNaN(Number(key)) || Number(key) >= stringLength)) target[key] = source[key];
+    for (const key in source) if (hasOwn(source, key) && (Number.isNaN(Number(key)) || Number(key) >= stringLength)) target[key] = source[key];
   }
   function copyPrototype(target, source) {
     const proto = Object.getPrototypeOf(source);
@@ -31628,12 +31867,13 @@
       init_getTag();
       init_tags();
       init_isArray();
+      init_hasOwn();
       init_isTypedArray2();
     }
   });
 
-  // node_modules/es-toolkit/dist/object/clone.mjs
-  function clone3(obj) {
+  // node_modules/es-toolkit/dist/compat/_internal/baseClone.mjs
+  function baseClone(obj) {
     if (isPrimitive(obj)) return obj;
     if (Array.isArray(obj) || isTypedArray(obj) || obj instanceof ArrayBuffer || typeof SharedArrayBuffer !== "undefined" && obj instanceof SharedArrayBuffer) return obj.slice(0);
     const prototype = Object.getPrototypeOf(obj);
@@ -31648,7 +31888,7 @@
     if (obj instanceof DataView) return new Constructor(obj.buffer.slice(0));
     if (obj instanceof Error) {
       let newError;
-      if (obj instanceof AggregateError) newError = new Constructor(obj.errors, obj.message, { cause: obj.cause });
+      if (typeof AggregateError !== "undefined" && obj instanceof AggregateError) newError = new Constructor(obj.errors, obj.message, { cause: obj.cause });
       else newError = new Constructor(obj.message, { cause: obj.cause });
       newError.stack = obj.stack;
       Object.assign(newError, obj);
@@ -31658,11 +31898,14 @@
       type: obj.type,
       lastModified: obj.lastModified
     });
-    if (typeof obj === "object") return Object.assign(Object.create(prototype), obj);
+    if (typeof obj === "object") {
+      const newObject = Object.create(prototype);
+      return Object.assign(newObject, obj);
+    }
     return obj;
   }
-  var init_clone3 = __esm({
-    "node_modules/es-toolkit/dist/object/clone.mjs"() {
+  var init_baseClone = __esm({
+    "node_modules/es-toolkit/dist/compat/_internal/baseClone.mjs"() {
       init_isPrimitive();
       init_isTypedArray();
     }
@@ -31682,11 +31925,11 @@
   function mergeWithDeep(target, source, merge6, stack) {
     if (isPrimitive(target)) target = Object(target);
     if (source == null || typeof source !== "object") return target;
-    if (stack.has(source)) return clone3(stack.get(source));
+    if (stack.has(source)) return baseClone(stack.get(source));
     stack.set(source, target);
     if (Array.isArray(source)) {
       source = source.slice();
-      for (let i4 = 0; i4 < source.length; i4++) source[i4] = source[i4] ?? void 0;
+      for (let i4 = 0; i4 < source.length; i4++) if (!(i4 in source)) source[i4] = void 0;
     }
     const sourceKeys = [...Object.keys(source), ...getSymbols(source)];
     for (let i4 = 0; i4 < sourceKeys.length; i4++) {
@@ -31694,22 +31937,24 @@
       if (isUnsafeProperty(key)) continue;
       let sourceValue = source[key];
       let targetValue = target[key];
-      if (isArguments(sourceValue)) sourceValue = { ...sourceValue };
-      if (isArguments(targetValue)) targetValue = { ...targetValue };
+      if (isArguments(sourceValue)) sourceValue = Object.assign({}, sourceValue);
+      if (isArguments(targetValue)) targetValue = Object.assign({}, targetValue);
       if (isBuffer(sourceValue)) sourceValue = cloneDeep(sourceValue);
-      if (Array.isArray(sourceValue)) if (Array.isArray(targetValue)) {
-        const cloned = [];
-        const targetKeys = Reflect.ownKeys(targetValue);
-        for (let i5 = 0; i5 < targetKeys.length; i5++) {
-          const targetKey = targetKeys[i5];
-          cloned[targetKey] = targetValue[targetKey];
-        }
-        targetValue = cloned;
-      } else if (isArrayLikeObject(targetValue)) {
-        const cloned = [];
-        for (let i5 = 0; i5 < targetValue.length; i5++) cloned[i5] = targetValue[i5];
-        targetValue = cloned;
-      } else targetValue = [];
+      if (Array.isArray(sourceValue)) {
+        if (Array.isArray(targetValue)) {
+          const cloned = [];
+          const targetKeys = Reflect.ownKeys(targetValue);
+          for (let i5 = 0; i5 < targetKeys.length; i5++) {
+            const targetKey = targetKeys[i5];
+            cloned[targetKey] = targetValue[targetKey];
+          }
+          targetValue = cloned;
+        } else if (isArrayLikeObject(targetValue)) {
+          const cloned = [];
+          for (let i5 = 0; i5 < targetValue.length; i5++) cloned[i5] = targetValue[i5];
+          targetValue = cloned;
+        } else targetValue = [];
+      }
       const merged = merge6(targetValue, sourceValue, key, target, source, stack);
       if (merged !== void 0) target[key] = merged;
       else if (Array.isArray(sourceValue)) target[key] = mergeWithDeep(targetValue, sourceValue, merge6, stack);
@@ -31723,16 +31968,24 @@
   var init_mergeWith = __esm({
     "node_modules/es-toolkit/dist/compat/object/mergeWith.mjs"() {
       init_isPrimitive();
-      init_clone3();
       init_getSymbols();
       init_isBuffer();
       init_isUnsafeProperty();
       init_isPlainObject();
+      init_isTypedArray2();
       init_cloneDeep();
       init_isArguments();
       init_isObjectLike();
       init_isArrayLikeObject();
-      init_isTypedArray2();
+      init_baseClone();
+    }
+  });
+
+  // node_modules/es-toolkit/dist/function/noop.mjs
+  function noop2() {
+  }
+  var init_noop2 = __esm({
+    "node_modules/es-toolkit/dist/function/noop.mjs"() {
     }
   });
 
@@ -31766,9 +32019,9 @@
     "node_modules/es-toolkit/dist/compat/predicate/isEmpty.mjs"() {
       init_isBuffer();
       init_isArrayLike();
+      init_isTypedArray2();
       init_isArguments();
       init_isPrototype();
-      init_isTypedArray2();
     }
   });
 
@@ -43140,7 +43393,7 @@ ${lines.join("\n")}`);
 
   // node_modules/lodash-es/_getRawTag.js
   function getRawTag(value2) {
-    var isOwn = hasOwnProperty.call(value2, symToStringTag), tag = value2[symToStringTag];
+    var isOwn = hasOwnProperty2.call(value2, symToStringTag), tag = value2[symToStringTag];
     try {
       value2[symToStringTag] = void 0;
       var unmasked = true;
@@ -43156,12 +43409,12 @@ ${lines.join("\n")}`);
     }
     return result;
   }
-  var objectProto, hasOwnProperty, nativeObjectToString, symToStringTag, getRawTag_default;
+  var objectProto, hasOwnProperty2, nativeObjectToString, symToStringTag, getRawTag_default;
   var init_getRawTag = __esm({
     "node_modules/lodash-es/_getRawTag.js"() {
       init_Symbol();
       objectProto = Object.prototype;
-      hasOwnProperty = objectProto.hasOwnProperty;
+      hasOwnProperty2 = objectProto.hasOwnProperty;
       nativeObjectToString = objectProto.toString;
       symToStringTag = Symbol_default ? Symbol_default.toStringTag : void 0;
       getRawTag_default = getRawTag;
@@ -43476,7 +43729,7 @@ ${lines.join("\n")}`);
     var pattern = isFunction_default(value2) ? reIsNative : reIsHostCtor;
     return pattern.test(toSource_default(value2));
   }
-  var reRegExpChar, reIsHostCtor, funcProto2, objectProto3, funcToString2, hasOwnProperty2, reIsNative, baseIsNative_default;
+  var reRegExpChar, reIsHostCtor, funcProto2, objectProto3, funcToString2, hasOwnProperty3, reIsNative, baseIsNative_default;
   var init_baseIsNative = __esm({
     "node_modules/lodash-es/_baseIsNative.js"() {
       init_isFunction();
@@ -43488,9 +43741,9 @@ ${lines.join("\n")}`);
       funcProto2 = Function.prototype;
       objectProto3 = Object.prototype;
       funcToString2 = funcProto2.toString;
-      hasOwnProperty2 = objectProto3.hasOwnProperty;
+      hasOwnProperty3 = objectProto3.hasOwnProperty;
       reIsNative = RegExp(
-        "^" + funcToString2.call(hasOwnProperty2).replace(reRegExpChar, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$"
+        "^" + funcToString2.call(hasOwnProperty3).replace(reRegExpChar, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$"
       );
       baseIsNative_default = baseIsNative;
     }
@@ -43559,7 +43812,7 @@ ${lines.join("\n")}`);
   });
 
   // node_modules/lodash-es/_apply.js
-  function apply3(func, thisArg, args) {
+  function apply2(func, thisArg, args) {
     switch (args.length) {
       case 0:
         return func.call(thisArg);
@@ -43575,7 +43828,7 @@ ${lines.join("\n")}`);
   var apply_default;
   var init_apply = __esm({
     "node_modules/lodash-es/_apply.js"() {
-      apply_default = apply3;
+      apply_default = apply2;
     }
   });
 
@@ -43830,17 +44083,17 @@ ${lines.join("\n")}`);
   // node_modules/lodash-es/_assignValue.js
   function assignValue(object3, key, value2) {
     var objValue = object3[key];
-    if (!(hasOwnProperty3.call(object3, key) && eq_default(objValue, value2)) || value2 === void 0 && !(key in object3)) {
+    if (!(hasOwnProperty4.call(object3, key) && eq_default(objValue, value2)) || value2 === void 0 && !(key in object3)) {
       baseAssignValue_default(object3, key, value2);
     }
   }
-  var objectProto4, hasOwnProperty3, assignValue_default;
+  var objectProto4, hasOwnProperty4, assignValue_default;
   var init_assignValue = __esm({
     "node_modules/lodash-es/_assignValue.js"() {
       init_baseAssignValue();
       init_eq();
       objectProto4 = Object.prototype;
-      hasOwnProperty3 = objectProto4.hasOwnProperty;
+      hasOwnProperty4 = objectProto4.hasOwnProperty;
       assignValue_default = assignValue;
     }
   });
@@ -44031,18 +44284,18 @@ ${lines.join("\n")}`);
   });
 
   // node_modules/lodash-es/isArguments.js
-  var objectProto6, hasOwnProperty4, propertyIsEnumerable, isArguments2, isArguments_default;
+  var objectProto6, hasOwnProperty5, propertyIsEnumerable, isArguments2, isArguments_default;
   var init_isArguments2 = __esm({
     "node_modules/lodash-es/isArguments.js"() {
       init_baseIsArguments();
       init_isObjectLike2();
       objectProto6 = Object.prototype;
-      hasOwnProperty4 = objectProto6.hasOwnProperty;
+      hasOwnProperty5 = objectProto6.hasOwnProperty;
       propertyIsEnumerable = objectProto6.propertyIsEnumerable;
       isArguments2 = baseIsArguments_default(/* @__PURE__ */ (function() {
         return arguments;
       })()) ? baseIsArguments_default : function(value2) {
-        return isObjectLike_default(value2) && hasOwnProperty4.call(value2, "callee") && !propertyIsEnumerable.call(value2, "callee");
+        return isObjectLike_default(value2) && hasOwnProperty5.call(value2, "callee") && !propertyIsEnumerable.call(value2, "callee");
       };
       isArguments_default = isArguments2;
     }
@@ -44060,8 +44313,8 @@ ${lines.join("\n")}`);
   });
 
   // node_modules/lodash-es/isBuffer.js
-  var freeExports, freeModule, moduleExports, Buffer2, nativeIsBuffer, isBuffer2, isBuffer_default;
-  var init_isBuffer2 = __esm({
+  var freeExports, freeModule, moduleExports, Buffer2, nativeIsBuffer, isBuffer3, isBuffer_default;
+  var init_isBuffer3 = __esm({
     "node_modules/lodash-es/isBuffer.js"() {
       init_root();
       init_stubFalse();
@@ -44070,8 +44323,8 @@ ${lines.join("\n")}`);
       moduleExports = freeModule && freeModule.exports === freeExports;
       Buffer2 = moduleExports ? root_default.Buffer : void 0;
       nativeIsBuffer = Buffer2 ? Buffer2.isBuffer : void 0;
-      isBuffer2 = nativeIsBuffer || stubFalse_default;
-      isBuffer_default = isBuffer2;
+      isBuffer3 = nativeIsBuffer || stubFalse_default;
+      isBuffer_default = isBuffer3;
     }
   });
 
@@ -44169,7 +44422,7 @@ ${lines.join("\n")}`);
   function arrayLikeKeys(value2, inherited) {
     var isArr = isArray_default(value2), isArg = !isArr && isArguments_default(value2), isBuff = !isArr && !isArg && isBuffer_default(value2), isType2 = !isArr && !isArg && !isBuff && isTypedArray_default(value2), skipIndexes = isArr || isArg || isBuff || isType2, result = skipIndexes ? baseTimes_default(value2.length, String) : [], length2 = result.length;
     for (var key in value2) {
-      if ((inherited || hasOwnProperty5.call(value2, key)) && !(skipIndexes && // Safari 9 has enumerable `arguments.length` in strict mode.
+      if ((inherited || hasOwnProperty6.call(value2, key)) && !(skipIndexes && // Safari 9 has enumerable `arguments.length` in strict mode.
       (key == "length" || // Node.js 0.10 has enumerable non-index properties on buffers.
       isBuff && (key == "offset" || key == "parent") || // PhantomJS 2 has enumerable non-index properties on typed arrays.
       isType2 && (key == "buffer" || key == "byteLength" || key == "byteOffset") || // Skip index properties.
@@ -44179,17 +44432,17 @@ ${lines.join("\n")}`);
     }
     return result;
   }
-  var objectProto7, hasOwnProperty5, arrayLikeKeys_default;
+  var objectProto7, hasOwnProperty6, arrayLikeKeys_default;
   var init_arrayLikeKeys = __esm({
     "node_modules/lodash-es/_arrayLikeKeys.js"() {
       init_baseTimes();
       init_isArguments2();
       init_isArray2();
-      init_isBuffer2();
+      init_isBuffer3();
       init_isIndex();
       init_isTypedArray3();
       objectProto7 = Object.prototype;
-      hasOwnProperty5 = objectProto7.hasOwnProperty;
+      hasOwnProperty6 = objectProto7.hasOwnProperty;
       arrayLikeKeys_default = arrayLikeKeys;
     }
   });
@@ -44224,19 +44477,19 @@ ${lines.join("\n")}`);
     }
     var result = [];
     for (var key in Object(object3)) {
-      if (hasOwnProperty6.call(object3, key) && key != "constructor") {
+      if (hasOwnProperty7.call(object3, key) && key != "constructor") {
         result.push(key);
       }
     }
     return result;
   }
-  var objectProto8, hasOwnProperty6, baseKeys_default;
+  var objectProto8, hasOwnProperty7, baseKeys_default;
   var init_baseKeys = __esm({
     "node_modules/lodash-es/_baseKeys.js"() {
       init_isPrototype2();
       init_nativeKeys();
       objectProto8 = Object.prototype;
-      hasOwnProperty6 = objectProto8.hasOwnProperty;
+      hasOwnProperty7 = objectProto8.hasOwnProperty;
       baseKeys_default = baseKeys;
     }
   });
@@ -44279,20 +44532,20 @@ ${lines.join("\n")}`);
     }
     var isProto = isPrototype_default(object3), result = [];
     for (var key in object3) {
-      if (!(key == "constructor" && (isProto || !hasOwnProperty7.call(object3, key)))) {
+      if (!(key == "constructor" && (isProto || !hasOwnProperty8.call(object3, key)))) {
         result.push(key);
       }
     }
     return result;
   }
-  var objectProto9, hasOwnProperty7, baseKeysIn_default;
+  var objectProto9, hasOwnProperty8, baseKeysIn_default;
   var init_baseKeysIn = __esm({
     "node_modules/lodash-es/_baseKeysIn.js"() {
       init_isObject();
       init_isPrototype2();
       init_nativeKeysIn();
       objectProto9 = Object.prototype;
-      hasOwnProperty7 = objectProto9.hasOwnProperty;
+      hasOwnProperty8 = objectProto9.hasOwnProperty;
       baseKeysIn_default = baseKeysIn;
     }
   });
@@ -44376,15 +44629,15 @@ ${lines.join("\n")}`);
       var result = data6[key];
       return result === HASH_UNDEFINED ? void 0 : result;
     }
-    return hasOwnProperty8.call(data6, key) ? data6[key] : void 0;
+    return hasOwnProperty9.call(data6, key) ? data6[key] : void 0;
   }
-  var HASH_UNDEFINED, objectProto10, hasOwnProperty8, hashGet_default;
+  var HASH_UNDEFINED, objectProto10, hasOwnProperty9, hashGet_default;
   var init_hashGet = __esm({
     "node_modules/lodash-es/_hashGet.js"() {
       init_nativeCreate();
       HASH_UNDEFINED = "__lodash_hash_undefined__";
       objectProto10 = Object.prototype;
-      hasOwnProperty8 = objectProto10.hasOwnProperty;
+      hasOwnProperty9 = objectProto10.hasOwnProperty;
       hashGet_default = hashGet;
     }
   });
@@ -44392,14 +44645,14 @@ ${lines.join("\n")}`);
   // node_modules/lodash-es/_hashHas.js
   function hashHas(key) {
     var data6 = this.__data__;
-    return nativeCreate_default ? data6[key] !== void 0 : hasOwnProperty9.call(data6, key);
+    return nativeCreate_default ? data6[key] !== void 0 : hasOwnProperty10.call(data6, key);
   }
-  var objectProto11, hasOwnProperty9, hashHas_default;
+  var objectProto11, hasOwnProperty10, hashHas_default;
   var init_hashHas = __esm({
     "node_modules/lodash-es/_hashHas.js"() {
       init_nativeCreate();
       objectProto11 = Object.prototype;
-      hasOwnProperty9 = objectProto11.hasOwnProperty;
+      hasOwnProperty10 = objectProto11.hasOwnProperty;
       hashHas_default = hashHas;
     }
   });
@@ -44955,10 +45208,10 @@ ${lines.join("\n")}`);
     if (proto === null) {
       return true;
     }
-    var Ctor = hasOwnProperty10.call(proto, "constructor") && proto.constructor;
+    var Ctor = hasOwnProperty11.call(proto, "constructor") && proto.constructor;
     return typeof Ctor == "function" && Ctor instanceof Ctor && funcToString3.call(Ctor) == objectCtorString;
   }
-  var objectTag3, funcProto3, objectProto12, funcToString3, hasOwnProperty10, objectCtorString, isPlainObject_default;
+  var objectTag3, funcProto3, objectProto12, funcToString3, hasOwnProperty11, objectCtorString, isPlainObject_default;
   var init_isPlainObject2 = __esm({
     "node_modules/lodash-es/isPlainObject.js"() {
       init_baseGetTag();
@@ -44968,7 +45221,7 @@ ${lines.join("\n")}`);
       funcProto3 = Function.prototype;
       objectProto12 = Object.prototype;
       funcToString3 = funcProto3.toString;
-      hasOwnProperty10 = objectProto12.hasOwnProperty;
+      hasOwnProperty11 = objectProto12.hasOwnProperty;
       objectCtorString = funcToString3.call(Object);
       isPlainObject_default = isPlainObject2;
     }
@@ -45380,17 +45633,17 @@ ${lines.join("\n")}`);
   // node_modules/lodash-es/_initCloneArray.js
   function initCloneArray(array4) {
     var length2 = array4.length, result = new array4.constructor(length2);
-    if (length2 && typeof array4[0] == "string" && hasOwnProperty11.call(array4, "index")) {
+    if (length2 && typeof array4[0] == "string" && hasOwnProperty12.call(array4, "index")) {
       result.index = array4.index;
       result.input = array4.input;
     }
     return result;
   }
-  var objectProto14, hasOwnProperty11, initCloneArray_default;
+  var objectProto14, hasOwnProperty12, initCloneArray_default;
   var init_initCloneArray = __esm({
     "node_modules/lodash-es/_initCloneArray.js"() {
       objectProto14 = Object.prototype;
-      hasOwnProperty11 = objectProto14.hasOwnProperty;
+      hasOwnProperty12 = objectProto14.hasOwnProperty;
       initCloneArray_default = initCloneArray;
     }
   });
@@ -45607,7 +45860,7 @@ ${lines.join("\n")}`);
   });
 
   // node_modules/lodash-es/_baseClone.js
-  function baseClone(value2, bitmask, customizer, key, object3, stack) {
+  function baseClone2(value2, bitmask, customizer, key, object3, stack) {
     var result, isDeep = bitmask & CLONE_DEEP_FLAG, isFlat = bitmask & CLONE_FLAT_FLAG, isFull = bitmask & CLONE_SYMBOLS_FLAG;
     if (customizer) {
       result = object3 ? customizer(value2, key, object3, stack) : customizer(value2);
@@ -45649,11 +45902,11 @@ ${lines.join("\n")}`);
     stack.set(value2, result);
     if (isSet_default(value2)) {
       value2.forEach(function(subValue) {
-        result.add(baseClone(subValue, bitmask, customizer, subValue, value2, stack));
+        result.add(baseClone2(subValue, bitmask, customizer, subValue, value2, stack));
       });
     } else if (isMap_default(value2)) {
       value2.forEach(function(subValue, key2) {
-        result.set(key2, baseClone(subValue, bitmask, customizer, key2, value2, stack));
+        result.set(key2, baseClone2(subValue, bitmask, customizer, key2, value2, stack));
       });
     }
     var keysFunc = isFull ? isFlat ? getAllKeysIn_default : getAllKeys_default : isFlat ? keysIn_default : keys_default;
@@ -45663,12 +45916,12 @@ ${lines.join("\n")}`);
         key2 = subValue;
         subValue = value2[key2];
       }
-      assignValue_default(result, key2, baseClone(subValue, bitmask, customizer, key2, value2, stack));
+      assignValue_default(result, key2, baseClone2(subValue, bitmask, customizer, key2, value2, stack));
     });
     return result;
   }
   var CLONE_DEEP_FLAG, CLONE_FLAT_FLAG, CLONE_SYMBOLS_FLAG, argsTag3, arrayTag3, boolTag3, dateTag4, errorTag2, funcTag3, genTag2, mapTag6, numberTag4, objectTag5, regexpTag4, setTag6, stringTag4, symbolTag4, weakMapTag3, arrayBufferTag4, dataViewTag5, float32Tag3, float64Tag3, int8Tag3, int16Tag3, int32Tag3, uint8Tag3, uint8ClampedTag3, uint16Tag3, uint32Tag3, cloneableTags, baseClone_default;
-  var init_baseClone = __esm({
+  var init_baseClone2 = __esm({
     "node_modules/lodash-es/_baseClone.js"() {
       init_Stack();
       init_arrayEach();
@@ -45686,7 +45939,7 @@ ${lines.join("\n")}`);
       init_initCloneByTag();
       init_initCloneObject();
       init_isArray2();
-      init_isBuffer2();
+      init_isBuffer3();
       init_isMap();
       init_isObject();
       init_isSet();
@@ -45724,7 +45977,7 @@ ${lines.join("\n")}`);
       cloneableTags = {};
       cloneableTags[argsTag3] = cloneableTags[arrayTag3] = cloneableTags[arrayBufferTag4] = cloneableTags[dataViewTag5] = cloneableTags[boolTag3] = cloneableTags[dateTag4] = cloneableTags[float32Tag3] = cloneableTags[float64Tag3] = cloneableTags[int8Tag3] = cloneableTags[int16Tag3] = cloneableTags[int32Tag3] = cloneableTags[mapTag6] = cloneableTags[numberTag4] = cloneableTags[objectTag5] = cloneableTags[regexpTag4] = cloneableTags[setTag6] = cloneableTags[stringTag4] = cloneableTags[symbolTag4] = cloneableTags[uint8Tag3] = cloneableTags[uint8ClampedTag3] = cloneableTags[uint16Tag3] = cloneableTags[uint32Tag3] = true;
       cloneableTags[errorTag2] = cloneableTags[funcTag3] = cloneableTags[weakMapTag3] = false;
-      baseClone_default = baseClone;
+      baseClone_default = baseClone2;
     }
   });
 
@@ -45735,7 +45988,7 @@ ${lines.join("\n")}`);
   var CLONE_DEEP_FLAG2, CLONE_SYMBOLS_FLAG2, cloneDeep_default;
   var init_cloneDeep2 = __esm({
     "node_modules/lodash-es/cloneDeep.js"() {
-      init_baseClone();
+      init_baseClone2();
       CLONE_DEEP_FLAG2 = 1;
       CLONE_SYMBOLS_FLAG2 = 4;
       cloneDeep_default = cloneDeep2;
@@ -45984,7 +46237,7 @@ ${lines.join("\n")}`);
     var index = objLength;
     while (index--) {
       var key = objProps[index];
-      if (!(isPartial ? key in other : hasOwnProperty12.call(other, key))) {
+      if (!(isPartial ? key in other : hasOwnProperty13.call(other, key))) {
         return false;
       }
     }
@@ -46019,13 +46272,13 @@ ${lines.join("\n")}`);
     stack["delete"](other);
     return result;
   }
-  var COMPARE_PARTIAL_FLAG3, objectProto15, hasOwnProperty12, equalObjects_default;
+  var COMPARE_PARTIAL_FLAG3, objectProto15, hasOwnProperty13, equalObjects_default;
   var init_equalObjects = __esm({
     "node_modules/lodash-es/_equalObjects.js"() {
       init_getAllKeys();
       COMPARE_PARTIAL_FLAG3 = 1;
       objectProto15 = Object.prototype;
-      hasOwnProperty12 = objectProto15.hasOwnProperty;
+      hasOwnProperty13 = objectProto15.hasOwnProperty;
       equalObjects_default = equalObjects;
     }
   });
@@ -46048,7 +46301,7 @@ ${lines.join("\n")}`);
       return objIsArr || isTypedArray_default(object3) ? equalArrays_default(object3, other, bitmask, customizer, equalFunc, stack) : equalByTag_default(object3, other, objTag, bitmask, customizer, equalFunc, stack);
     }
     if (!(bitmask & COMPARE_PARTIAL_FLAG4)) {
-      var objIsWrapped = objIsObj && hasOwnProperty13.call(object3, "__wrapped__"), othIsWrapped = othIsObj && hasOwnProperty13.call(other, "__wrapped__");
+      var objIsWrapped = objIsObj && hasOwnProperty14.call(object3, "__wrapped__"), othIsWrapped = othIsObj && hasOwnProperty14.call(other, "__wrapped__");
       if (objIsWrapped || othIsWrapped) {
         var objUnwrapped = objIsWrapped ? object3.value() : object3, othUnwrapped = othIsWrapped ? other.value() : other;
         stack || (stack = new Stack_default());
@@ -46061,7 +46314,7 @@ ${lines.join("\n")}`);
     stack || (stack = new Stack_default());
     return equalObjects_default(object3, other, bitmask, customizer, equalFunc, stack);
   }
-  var COMPARE_PARTIAL_FLAG4, argsTag4, arrayTag4, objectTag6, objectProto16, hasOwnProperty13, baseIsEqualDeep_default;
+  var COMPARE_PARTIAL_FLAG4, argsTag4, arrayTag4, objectTag6, objectProto16, hasOwnProperty14, baseIsEqualDeep_default;
   var init_baseIsEqualDeep = __esm({
     "node_modules/lodash-es/_baseIsEqualDeep.js"() {
       init_Stack();
@@ -46070,14 +46323,14 @@ ${lines.join("\n")}`);
       init_equalObjects();
       init_getTag2();
       init_isArray2();
-      init_isBuffer2();
+      init_isBuffer3();
       init_isTypedArray3();
       COMPARE_PARTIAL_FLAG4 = 1;
       argsTag4 = "[object Arguments]";
       arrayTag4 = "[object Array]";
       objectTag6 = "[object Object]";
       objectProto16 = Object.prototype;
-      hasOwnProperty13 = objectProto16.hasOwnProperty;
+      hasOwnProperty14 = objectProto16.hasOwnProperty;
       baseIsEqualDeep_default = baseIsEqualDeep;
     }
   });
@@ -46450,7 +46703,7 @@ ${lines.join("\n")}`);
   });
 
   // node_modules/lodash-es/defaults.js
-  var objectProto17, hasOwnProperty14, defaults, defaults_default;
+  var objectProto17, hasOwnProperty15, defaults, defaults_default;
   var init_defaults3 = __esm({
     "node_modules/lodash-es/defaults.js"() {
       init_baseRest();
@@ -46458,7 +46711,7 @@ ${lines.join("\n")}`);
       init_isIterateeCall();
       init_keysIn();
       objectProto17 = Object.prototype;
-      hasOwnProperty14 = objectProto17.hasOwnProperty;
+      hasOwnProperty15 = objectProto17.hasOwnProperty;
       defaults = baseRest_default(function(object3, sources) {
         object3 = Object(object3);
         var index = -1;
@@ -46475,7 +46728,7 @@ ${lines.join("\n")}`);
           while (++propsIndex < propsLength) {
             var key = props[propsIndex];
             var value2 = object3[key];
-            if (value2 === void 0 || eq_default(value2, objectProto17[key]) && !hasOwnProperty14.call(object3, key)) {
+            if (value2 === void 0 || eq_default(value2, objectProto17[key]) && !hasOwnProperty15.call(object3, key)) {
               object3[key] = source[key];
             }
           }
@@ -46599,7 +46852,7 @@ ${lines.join("\n")}`);
       init_isArguments2();
       init_isArray2();
       init_isArrayLikeObject2();
-      init_isBuffer2();
+      init_isBuffer3();
       init_isFunction();
       init_isObject();
       init_isPlainObject2();
@@ -46872,13 +47125,13 @@ ${lines.join("\n")}`);
 
   // node_modules/lodash-es/_baseHas.js
   function baseHas(object3, key) {
-    return object3 != null && hasOwnProperty15.call(object3, key);
+    return object3 != null && hasOwnProperty16.call(object3, key);
   }
-  var objectProto18, hasOwnProperty15, baseHas_default;
+  var objectProto18, hasOwnProperty16, baseHas_default;
   var init_baseHas = __esm({
     "node_modules/lodash-es/_baseHas.js"() {
       objectProto18 = Object.prototype;
-      hasOwnProperty15 = objectProto18.hasOwnProperty;
+      hasOwnProperty16 = objectProto18.hasOwnProperty;
       baseHas_default = baseHas;
     }
   });
@@ -46954,13 +47207,13 @@ ${lines.join("\n")}`);
       return !baseKeys_default(value2).length;
     }
     for (var key in value2) {
-      if (hasOwnProperty16.call(value2, key)) {
+      if (hasOwnProperty17.call(value2, key)) {
         return false;
       }
     }
     return true;
   }
-  var mapTag8, setTag8, objectProto19, hasOwnProperty16, isEmpty_default;
+  var mapTag8, setTag8, objectProto19, hasOwnProperty17, isEmpty_default;
   var init_isEmpty2 = __esm({
     "node_modules/lodash-es/isEmpty.js"() {
       init_baseKeys();
@@ -46968,13 +47221,13 @@ ${lines.join("\n")}`);
       init_isArguments2();
       init_isArray2();
       init_isArrayLike2();
-      init_isBuffer2();
+      init_isBuffer3();
       init_isPrototype2();
       init_isTypedArray3();
       mapTag8 = "[object Map]";
       setTag8 = "[object Set]";
       objectProto19 = Object.prototype;
-      hasOwnProperty16 = objectProto19.hasOwnProperty;
+      hasOwnProperty17 = objectProto19.hasOwnProperty;
       isEmpty_default = isEmpty2;
     }
   });
@@ -50050,7 +50303,7 @@ ${lines.join("\n")}`);
     const _toString = Object.prototype.toString;
     function resolveYamlOmap(data6) {
       if (data6 === null) return true;
-      const objectKeys = [];
+      const objectKeys2 = [];
       const object3 = data6;
       for (let index = 0, length2 = object3.length; index < length2; index += 1) {
         const pair = object3[index];
@@ -50064,7 +50317,7 @@ ${lines.join("\n")}`);
           }
         }
         if (!pairHasKey) return false;
-        if (objectKeys.indexOf(pairKey2) === -1) objectKeys.push(pairKey2);
+        if (objectKeys2.indexOf(pairKey2) === -1) objectKeys2.push(pairKey2);
         else return false;
       }
       return true;
@@ -63737,7 +63990,7 @@ ${lines.join("\n")}`);
     for (var e3 = 0, n2 = Array(a2); e3 < a2; e3++) n2[e3] = r2[e3];
     return n2;
   }
-  function _arrayWithHoles2(r2) {
+  function _arrayWithHoles(r2) {
     if (Array.isArray(r2)) return r2;
   }
   function _arrayWithoutHoles(r2) {
@@ -63842,7 +64095,7 @@ ${lines.join("\n")}`);
     throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
   }
   function _slicedToArray2(r2, e3) {
-    return _arrayWithHoles2(r2) || _iterableToArrayLimit2(r2, e3) || _unsupportedIterableToArray2(r2, e3) || _nonIterableRest2();
+    return _arrayWithHoles(r2) || _iterableToArrayLimit2(r2, e3) || _unsupportedIterableToArray2(r2, e3) || _nonIterableRest2();
   }
   function _toConsumableArray(r2) {
     return _arrayWithoutHoles(r2) || _iterableToArray(r2) || _unsupportedIterableToArray2(r2) || _nonIterableSpread();
@@ -64236,12 +64489,12 @@ ${lines.join("\n")}`);
           return returnitem;
         };
         heappushpop = function(array4, item, cmp) {
-          var _ref2;
+          var _ref;
           if (cmp == null) {
             cmp = defaultCmp;
           }
           if (array4.length && cmp(array4[0], item) < 0) {
-            _ref2 = [array4[0], item], item = _ref2[0], array4[0] = _ref2[1];
+            _ref = [array4[0], item], item = _ref[0], array4[0] = _ref[1];
             _siftup(array4, 0, cmp);
           }
           return item;
@@ -64253,7 +64506,7 @@ ${lines.join("\n")}`);
           }
           _ref1 = (function() {
             _results1 = [];
-            for (var _j = 0, _ref2 = floor(array4.length / 2); 0 <= _ref2 ? _j < _ref2 : _j > _ref2; 0 <= _ref2 ? _j++ : _j--) {
+            for (var _j = 0, _ref = floor(array4.length / 2); 0 <= _ref ? _j < _ref : _j > _ref; 0 <= _ref ? _j++ : _j--) {
               _results1.push(_j);
             }
             return _results1;
@@ -64278,7 +64531,7 @@ ${lines.join("\n")}`);
           return _siftup(array4, pos, cmp);
         };
         nlargest = function(array4, n2, cmp) {
-          var elem, result, _i6, _len, _ref2;
+          var elem, result, _i6, _len, _ref;
           if (cmp == null) {
             cmp = defaultCmp;
           }
@@ -64287,15 +64540,15 @@ ${lines.join("\n")}`);
             return result;
           }
           heapify(result, cmp);
-          _ref2 = array4.slice(n2);
-          for (_i6 = 0, _len = _ref2.length; _i6 < _len; _i6++) {
-            elem = _ref2[_i6];
+          _ref = array4.slice(n2);
+          for (_i6 = 0, _len = _ref.length; _i6 < _len; _i6++) {
+            elem = _ref[_i6];
             heappushpop(result, elem, cmp);
           }
           return result.sort(cmp).reverse();
         };
         nsmallest = function(array4, n2, cmp) {
-          var elem, los, result, _i6, _j, _len, _ref2, _ref1, _results;
+          var elem, los, result, _i6, _j, _len, _ref, _ref1, _results;
           if (cmp == null) {
             cmp = defaultCmp;
           }
@@ -64305,9 +64558,9 @@ ${lines.join("\n")}`);
               return result;
             }
             los = result[result.length - 1];
-            _ref2 = array4.slice(n2);
-            for (_i6 = 0, _len = _ref2.length; _i6 < _len; _i6++) {
-              elem = _ref2[_i6];
+            _ref = array4.slice(n2);
+            for (_i6 = 0, _len = _ref.length; _i6 < _len; _i6++) {
+              elem = _ref[_i6];
               if (cmp(elem, los) < 0) {
                 insort(result, elem, 0, null, cmp);
                 result.pop();
@@ -67375,7 +67628,7 @@ ${lines.join("\n")}`);
       keys: [type3, name, moduleType, moduleName]
     });
   }
-  var _window, navigator2, typeofstr, typeofobj, typeoffn, typeofhtmlele, instanceStr, string, fn$6, array2, plainObject, object, number$1, integer, htmlElement, elementOrCollection, element, collection, core2, stylesheet, event, emptyString, domElement, boundingBox, promise, ms2, memoize3, camel2dash, dash2camel, prependCamel, capitalize, endsWith, number6, rgba3, rgbaNoBackRefs, hsla2, hslaNoBackRefs, hex3, hex6, ascending3, descending2, extend2, hex2tuple, hsl2tuple, rgb2tuple, colorname2tuple, color2tuple, colors, setMap, getMap, commonjsGlobal, isObject_1, hasRequiredIsObject, _freeGlobal, hasRequired_freeGlobal, _root, hasRequired_root, now_1, hasRequiredNow, _trimmedEndIndex, hasRequired_trimmedEndIndex, _baseTrim, hasRequired_baseTrim, _Symbol, hasRequired_Symbol, _getRawTag, hasRequired_getRawTag, _objectToString, hasRequired_objectToString, _baseGetTag, hasRequired_baseGetTag, isObjectLike_1, hasRequiredIsObjectLike, isSymbol_1, hasRequiredIsSymbol, toNumber_1, hasRequiredToNumber, debounce_1, hasRequiredDebounce, debounceExports, debounce, performance$1, pnow, raf, requestAnimationFrame2, performanceNow, DEFAULT_HASH_SEED, K6, DEFAULT_HASH_SEED_ALT, hashIterableInts, hashInt, hashIntAlt, combineHashes, combineHashesArray, hashArrays, hashIntsArray, hashString2, hashStrings, hashStringsArray, movePointByBoxAspect, warningsEnabled, warnSupported, traceSupported, MAX_INT$1, trueify, falsify, zeroify, noop$1, error, warnings, warn, clone4, copy3, copyArray2, uuid, _staticEmptyObject, staticEmptyObject, defaults$g, removeFromArray, clearArray, push, getPrefixedProperty, setPrefixedProperty, ObjectMap, Map$1, undef, ObjectSet, Set$1, Element2, defineSearch, elesfn$v, heap$2, heap$1, hasRequiredHeap$1, heap, hasRequiredHeap, heapExports, Heap, dijkstraDefaults, elesfn$u, elesfn$t, aStarDefaults, elesfn$s, floydWarshallDefaults, elesfn$r, bellmanFordDefaults, elesfn$q, sqrt2, collapse, contractUntil, elesfn$p, _Math$hypot, copyPosition, modelToRenderedPosition$1, renderedToModelPosition, array2point, min5, max5, mean, median2, deg2rad, getAngleFromDisp, log22, signum, dist, sqdist, inPlaceSumNormalize, qbezierAt, qbezierPtAt, lineAt, bound, makeBoundingBox, copyBoundingBox, clearBoundingBox, updateBoundingBox, expandBoundingBoxByPoint, expandBoundingBox, expandBoundingBoxSides, assignBoundingBox, boundingBoxesIntersect, inBoundingBox, pointInBoundingBox, boundingBoxInBoundingBox, hypot, roundRectangleIntersectLine, inLineVicinity, inBezierVicinity, solveQuadratic, solveCubic, sqdistToQuadraticBezier, sqdistToFiniteLine, pointInsidePolygonPoints, pointInsidePolygon, pointInsideRoundPolygon, joinLines, expandPolygon, intersectLineEllipse, checkInEllipse, intersectLineCircle, midOfThree, finiteLinesIntersect, transformPoints, polygonIntersectLine, roundPolygonIntersectLine, shortenIntersection, generateUnitNgonPointsFitToSquare, fitPolygonToSquare, generateUnitNgonPoints, getRoundRectangleRadius, getRoundPolygonRadius, getCutRectangleCornerLength, bezierPtsToQuadCoeff, getBarrelCurveConstants, pageRankDefaults, elesfn$o, defaults$f, elesfn$n, defaults$e, elesfn$m, defaults$d, elesfn$l, defaults$c, setOptions$3, getSimilarity$1, addLoops, normalize2, mmult, expand, inflate, hasConverged, assign$2, isDuplicate, removeDuplicates, markovClustering, markovClustering$1, identity$1, absDiff, addAbsDiff, addSquaredDiff, sqrt3, maxAbsDiff, getDistance, distances, defaults$b, setOptions$2, getDist, randomCentroids, classify, buildCluster, haveValuesConverged, haveMatricesConverged, seenBefore, randomMedoids, findCost, kMeans, kMedoids, updateCentroids, updateMembership, assign$1, fuzzyCMeans, kClustering, defaults$a, linkageAliases, setOptions$1, mergeClosest, _getAllChildren, _buildDendrogram, _buildClustersFromTree, hierarchicalClustering, hierarchicalClustering$1, defaults$9, setOptions4, getSimilarity2, getPreference, findExemplars, assignClusters, assign3, affinityPropagation, affinityPropagation$1, hierholzerDefaults, elesfn$k, hopcroftTarjanBiconnected, hopcroftTarjanBiconnected$1, tarjanStronglyConnected, tarjanStronglyConnected$1, elesfn$j, STATE_PENDING, STATE_FULFILLED, STATE_REJECTED, _api, deliver, execute, execute_handlers, resolver, _resolve, Promise$1, Animation, anifn, define$3, isArray_1, hasRequiredIsArray, _isKey, hasRequired_isKey, isFunction_1, hasRequiredIsFunction, _coreJsData, hasRequired_coreJsData, _isMasked, hasRequired_isMasked, _toSource, hasRequired_toSource, _baseIsNative, hasRequired_baseIsNative, _getValue, hasRequired_getValue, _getNative, hasRequired_getNative, _nativeCreate, hasRequired_nativeCreate, _hashClear, hasRequired_hashClear, _hashDelete, hasRequired_hashDelete, _hashGet, hasRequired_hashGet, _hashHas, hasRequired_hashHas, _hashSet, hasRequired_hashSet, _Hash, hasRequired_Hash, _listCacheClear, hasRequired_listCacheClear, eq_1, hasRequiredEq, _assocIndexOf, hasRequired_assocIndexOf, _listCacheDelete, hasRequired_listCacheDelete, _listCacheGet, hasRequired_listCacheGet, _listCacheHas, hasRequired_listCacheHas, _listCacheSet, hasRequired_listCacheSet, _ListCache, hasRequired_ListCache, _Map, hasRequired_Map, _mapCacheClear, hasRequired_mapCacheClear, _isKeyable, hasRequired_isKeyable, _getMapData, hasRequired_getMapData, _mapCacheDelete, hasRequired_mapCacheDelete, _mapCacheGet, hasRequired_mapCacheGet, _mapCacheHas, hasRequired_mapCacheHas, _mapCacheSet, hasRequired_mapCacheSet, _MapCache, hasRequired_MapCache, memoize_1, hasRequiredMemoize, _memoizeCapped, hasRequired_memoizeCapped, _stringToPath, hasRequired_stringToPath, _arrayMap, hasRequired_arrayMap, _baseToString, hasRequired_baseToString, toString_1, hasRequiredToString, _castPath, hasRequired_castPath, _toKey, hasRequired_toKey, _baseGet, hasRequired_baseGet, get_1, hasRequiredGet, getExports, get4, _defineProperty, hasRequired_defineProperty, _baseAssignValue, hasRequired_baseAssignValue, _assignValue, hasRequired_assignValue, _isIndex, hasRequired_isIndex, _baseSet, hasRequired_baseSet, set_1, hasRequiredSet2, setExports, set4, _copyArray, hasRequired_copyArray, toPath_1, hasRequiredToPath, toPathExports, toPath, define$2, define$1, define2, elesfn$i, elesfn$h, tokens, newQuery, Type3, stateSelectors, lookup, stateSelectorMatches, stateSelectorRegex, cleanMetaChars, replaceLastQuery, exprs, consumeExpr, consumeWhitespace, parse, toString2, parse$1, valCmp, boolCmp, existCmp, data$1, meta, match, matches$1, filter3, matches31, matching, Selector, selfn, elesfn$g, cache, elesfn$f, fn$5, elesfn$e, data3, elesfn$d, fn$4, elesfn$c, beforePositionSet, positionDef, position2, labelHalign, labelValign, labelJustification, fn$3, elesfn$b, noninf, updateBounds, updateBoundsFromBox, prefixedProperty, updateBoundsFromArrow, updateBoundsFromLabel, updateBoundsFromOutline, updateBoundsFromMiter, updateBoundsFromMiterBorder, boundingBoxImpl, getKey, getBoundingBoxPosKey, cachedBoundingBoxImpl, defBbOpts, defBbOptsKey, filledBbOpts, bounds, fn$2, elesfn$a, defineDimFns, widthHeight, ifEdge, ifEdgeRenderedPosition, ifEdgeRenderedPositions, controlPoints2, segmentPoints, sourceEndpoint, targetEndpoint, midpoint, pts, renderedName, edgePoints, dimensions, Event, eventRegex, universalNamespace, defaults$8, defaultsKeys, emptyOpts, p2, forEachEvent, makeEventObj, forEachEventObj, emitterOptions$1, argSelector$1, elesfn$9, elesfn$8, fn$1, elesfn$7, zIndexSort, elesfn$6, defineSymbolIterator, getLayoutDimensionOptions, elesfn$5, elesfn$4, eleTakesUpSpace, eleInteractive, parentInteractive, eleVisible, edgeVisibleViaNode, elesfn$3, elesfn$2, defineDagExtremity, defineDagOneHop, defineDagAllHops, Collection, elesfn$1, corefn$9, generateSpringRK4, cubicBezier, easings, corefn$8, emitterOptions, argSelector2, elesfn, corefn$7, corefn$6, corefn$5, rendererDefaults, corefn$4, corefn$3, styfn$8, TRUE, FALSE, styfn$7, styfn$6, styfn$5, styfn$4, styfn$3, styfn$2, styfn$1, _Style, styfn, corefn$2, defaultSelectionType, corefn$1, fn3, Core, corefn, defaults$7, deprecatedOptionDefaults, getInfo, setInfo, defaults$6, defaults$5, DEBUG, defaults$4, createLayoutInfo, findLCA, _findLCA_aux, printLayoutInfo, randomizePositions, getScaleInBoundsFn, refreshPositions, step, calculateNodeForces, randomDistance, nodeRepulsion2, nodesOverlap, findClippingPoint, calculateEdgeForces, calculateGravityForces, propagateForces, updatePositions, limitForce, _updateAncestryBoundaries, separateComponents, defaults$3, defaults$2, defaults$1, defaults3, layout4, noop5, throwImgErr, BRp$f, BRp$e, BRp$d, x5, y5, v1, v22, sinA, sinA90, radDirection, drawDirection, angle, halfAngle, cRadius, lenOut, radius, limit, startX, startY, stopX, stopY, lastPoint, asVec, invertVec, calcCornerArc, AVOID_IMPOSSIBLE_BEZIER_CONSTANT, AVOID_IMPOSSIBLE_BEZIER_CONSTANT_L, BRp$c, BRp$b, BRp$a, BRp$9, lineAngleFromDelta, lineAngle, bezierAngle, BRp$8, TOO_SMALL_CUT_RECT, warnedCutRect, BRp$7, BRp$6, BRp$5, BRp$4, setGrabState, setGrabbed, setFreed, BRp$3, BRp$2, BRp$1, beforeRenderCallbacks, BaseRenderer, BR, BRp, fullFpsTime, defs, ElementTextureCacheLookup, minTxrH, txrStepH, minLvl$1, maxLvl$1, maxZoom$1, eleTxrSpacing, defTxrWidth, maxTxrW, maxTxrH, minUtility, maxFullness, maxFullnessChecks, deqCost$1, deqAvgCost$1, deqNoDrawCost$1, deqFastCost$1, deqRedrawThreshold$1, maxDeqSize$1, getTxrReasons, initDefaults, ElementTextureCache, ETCp, defNumLayers, minLvl, maxLvl, maxZoom2, deqRedrawThreshold, refineEleDebounceTime, deqCost, deqAvgCost, deqNoDrawCost, deqFastCost, maxDeqSize, invalidThreshold, maxLayerArea, maxLayerDim, useHighQualityEleTxrReqs, LayeredTextureCache, LTCp, layerIdPool, MAX_INT, CRp$b, impl, CRp$a, getZeroRotation, getLabelRotation, getSourceLabelRotation, getTargetLabelRotation, getOpacity, getTextOpacity, CRp$9, drawEdgeOverlayUnderlay, CRp$8, CRp$7, CRp$6, drawNodeOverlayUnderlay, CRp$5, motionBlurDelay, fpsHeight, ARRAY_TYPE, Atlas, AtlasCollection, AtlasManager, AtlasBatchManager, circleSD, rectangleSD, roundRectangleSD, ellipseSD, RENDER_TARGET, TEX_PICKING_MODE, TEXTURE, EDGE_STRAIGHT, EDGE_CURVE_SEGMENT, EDGE_ARROW, RECTANGLE, ROUND_RECTANGLE, BOTTOM_ROUND_RECTANGLE, ELLIPSE, ElementDrawingWebGL, CRp$4, getStyleKeysForLabel, getBoundingBoxForLabel, CRp$3, sin0, cos0, sin2, cos2, ellipseStepSize, i3, CRp$2, CRp$1, CR, CRp, pathsImpld, renderer2, incExts, extensions, modules, extension2, _Stylesheet, sheetfn, version2, cytoscape2;
+  var _window, navigator2, typeofstr, typeofobj, typeoffn, typeofhtmlele, instanceStr, string, fn$6, array2, plainObject, object, number$1, integer, htmlElement, elementOrCollection, element, collection, core2, stylesheet, event, emptyString, domElement, boundingBox, promise, ms2, memoize3, camel2dash, dash2camel, prependCamel, capitalize, endsWith, number6, rgba3, rgbaNoBackRefs, hsla2, hslaNoBackRefs, hex3, hex6, ascending3, descending2, extend2, hex2tuple, hsl2tuple, rgb2tuple, colorname2tuple, color2tuple, colors, setMap, getMap, commonjsGlobal, isObject_1, hasRequiredIsObject, _freeGlobal, hasRequired_freeGlobal, _root, hasRequired_root, now_1, hasRequiredNow, _trimmedEndIndex, hasRequired_trimmedEndIndex, _baseTrim, hasRequired_baseTrim, _Symbol, hasRequired_Symbol, _getRawTag, hasRequired_getRawTag, _objectToString, hasRequired_objectToString, _baseGetTag, hasRequired_baseGetTag, isObjectLike_1, hasRequiredIsObjectLike, isSymbol_1, hasRequiredIsSymbol, toNumber_1, hasRequiredToNumber, debounce_1, hasRequiredDebounce, debounceExports, debounce, performance$1, pnow, raf, requestAnimationFrame2, performanceNow, DEFAULT_HASH_SEED, K6, DEFAULT_HASH_SEED_ALT, hashIterableInts, hashInt, hashIntAlt, combineHashes, combineHashesArray, hashArrays, hashIntsArray, hashString2, hashStrings, hashStringsArray, movePointByBoxAspect, warningsEnabled, warnSupported, traceSupported, MAX_INT$1, trueify, falsify, zeroify, noop$1, error, warnings, warn, clone3, copy3, copyArray2, uuid, _staticEmptyObject, staticEmptyObject, defaults$g, removeFromArray, clearArray, push, getPrefixedProperty, setPrefixedProperty, ObjectMap, Map$1, undef, ObjectSet, Set$1, Element2, defineSearch, elesfn$v, heap$2, heap$1, hasRequiredHeap$1, heap, hasRequiredHeap, heapExports, Heap, dijkstraDefaults, elesfn$u, elesfn$t, aStarDefaults, elesfn$s, floydWarshallDefaults, elesfn$r, bellmanFordDefaults, elesfn$q, sqrt2, collapse, contractUntil, elesfn$p, _Math$hypot, copyPosition, modelToRenderedPosition$1, renderedToModelPosition, array2point, min5, max5, mean, median2, deg2rad, getAngleFromDisp, log22, signum, dist, sqdist, inPlaceSumNormalize, qbezierAt, qbezierPtAt, lineAt, bound, makeBoundingBox, copyBoundingBox, clearBoundingBox, updateBoundingBox, expandBoundingBoxByPoint, expandBoundingBox, expandBoundingBoxSides, assignBoundingBox, boundingBoxesIntersect, inBoundingBox, pointInBoundingBox, boundingBoxInBoundingBox, hypot, roundRectangleIntersectLine, inLineVicinity, inBezierVicinity, solveQuadratic, solveCubic, sqdistToQuadraticBezier, sqdistToFiniteLine, pointInsidePolygonPoints, pointInsidePolygon, pointInsideRoundPolygon, joinLines, expandPolygon, intersectLineEllipse, checkInEllipse, intersectLineCircle, midOfThree, finiteLinesIntersect, transformPoints, polygonIntersectLine, roundPolygonIntersectLine, shortenIntersection, generateUnitNgonPointsFitToSquare, fitPolygonToSquare, generateUnitNgonPoints, getRoundRectangleRadius, getRoundPolygonRadius, getCutRectangleCornerLength, bezierPtsToQuadCoeff, getBarrelCurveConstants, pageRankDefaults, elesfn$o, defaults$f, elesfn$n, defaults$e, elesfn$m, defaults$d, elesfn$l, defaults$c, setOptions$3, getSimilarity$1, addLoops, normalize2, mmult, expand, inflate, hasConverged, assign$2, isDuplicate, removeDuplicates, markovClustering, markovClustering$1, identity$1, absDiff, addAbsDiff, addSquaredDiff, sqrt3, maxAbsDiff, getDistance, distances, defaults$b, setOptions$2, getDist, randomCentroids, classify, buildCluster, haveValuesConverged, haveMatricesConverged, seenBefore, randomMedoids, findCost, kMeans, kMedoids, updateCentroids, updateMembership, assign$1, fuzzyCMeans, kClustering, defaults$a, linkageAliases, setOptions$1, mergeClosest, _getAllChildren, _buildDendrogram, _buildClustersFromTree, hierarchicalClustering, hierarchicalClustering$1, defaults$9, setOptions4, getSimilarity2, getPreference, findExemplars, assignClusters, assign3, affinityPropagation, affinityPropagation$1, hierholzerDefaults, elesfn$k, hopcroftTarjanBiconnected, hopcroftTarjanBiconnected$1, tarjanStronglyConnected, tarjanStronglyConnected$1, elesfn$j, STATE_PENDING, STATE_FULFILLED, STATE_REJECTED, _api, deliver, execute, execute_handlers, resolver, _resolve, Promise$1, Animation, anifn, define$3, isArray_1, hasRequiredIsArray, _isKey, hasRequired_isKey, isFunction_1, hasRequiredIsFunction, _coreJsData, hasRequired_coreJsData, _isMasked, hasRequired_isMasked, _toSource, hasRequired_toSource, _baseIsNative, hasRequired_baseIsNative, _getValue, hasRequired_getValue, _getNative, hasRequired_getNative, _nativeCreate, hasRequired_nativeCreate, _hashClear, hasRequired_hashClear, _hashDelete, hasRequired_hashDelete, _hashGet, hasRequired_hashGet, _hashHas, hasRequired_hashHas, _hashSet, hasRequired_hashSet, _Hash, hasRequired_Hash, _listCacheClear, hasRequired_listCacheClear, eq_1, hasRequiredEq, _assocIndexOf, hasRequired_assocIndexOf, _listCacheDelete, hasRequired_listCacheDelete, _listCacheGet, hasRequired_listCacheGet, _listCacheHas, hasRequired_listCacheHas, _listCacheSet, hasRequired_listCacheSet, _ListCache, hasRequired_ListCache, _Map, hasRequired_Map, _mapCacheClear, hasRequired_mapCacheClear, _isKeyable, hasRequired_isKeyable, _getMapData, hasRequired_getMapData, _mapCacheDelete, hasRequired_mapCacheDelete, _mapCacheGet, hasRequired_mapCacheGet, _mapCacheHas, hasRequired_mapCacheHas, _mapCacheSet, hasRequired_mapCacheSet, _MapCache, hasRequired_MapCache, memoize_1, hasRequiredMemoize, _memoizeCapped, hasRequired_memoizeCapped, _stringToPath, hasRequired_stringToPath, _arrayMap, hasRequired_arrayMap, _baseToString, hasRequired_baseToString, toString_1, hasRequiredToString, _castPath, hasRequired_castPath, _toKey, hasRequired_toKey, _baseGet, hasRequired_baseGet, get_1, hasRequiredGet, getExports, get4, _defineProperty, hasRequired_defineProperty, _baseAssignValue, hasRequired_baseAssignValue, _assignValue, hasRequired_assignValue, _isIndex, hasRequired_isIndex, _baseSet, hasRequired_baseSet, set_1, hasRequiredSet2, setExports, set4, _copyArray, hasRequired_copyArray, toPath_1, hasRequiredToPath, toPathExports, toPath, define$2, define$1, define2, elesfn$i, elesfn$h, tokens, newQuery, Type3, stateSelectors, lookup, stateSelectorMatches, stateSelectorRegex, cleanMetaChars, replaceLastQuery, exprs, consumeExpr, consumeWhitespace, parse, toString2, parse$1, valCmp, boolCmp, existCmp, data$1, meta, match, matches$1, filter3, matches31, matching, Selector, selfn, elesfn$g, cache, elesfn$f, fn$5, elesfn$e, data3, elesfn$d, fn$4, elesfn$c, beforePositionSet, positionDef, position2, labelHalign, labelValign, labelJustification, fn$3, elesfn$b, noninf, updateBounds, updateBoundsFromBox, prefixedProperty, updateBoundsFromArrow, updateBoundsFromLabel, updateBoundsFromOutline, updateBoundsFromMiter, updateBoundsFromMiterBorder, boundingBoxImpl, getKey, getBoundingBoxPosKey, cachedBoundingBoxImpl, defBbOpts, defBbOptsKey, filledBbOpts, bounds, fn$2, elesfn$a, defineDimFns, widthHeight, ifEdge, ifEdgeRenderedPosition, ifEdgeRenderedPositions, controlPoints2, segmentPoints, sourceEndpoint, targetEndpoint, midpoint, pts, renderedName, edgePoints, dimensions, Event, eventRegex, universalNamespace, defaults$8, defaultsKeys, emptyOpts, p2, forEachEvent, makeEventObj, forEachEventObj, emitterOptions$1, argSelector$1, elesfn$9, elesfn$8, fn$1, elesfn$7, zIndexSort, elesfn$6, defineSymbolIterator, getLayoutDimensionOptions, elesfn$5, elesfn$4, eleTakesUpSpace, eleInteractive, parentInteractive, eleVisible, edgeVisibleViaNode, elesfn$3, elesfn$2, defineDagExtremity, defineDagOneHop, defineDagAllHops, Collection, elesfn$1, corefn$9, generateSpringRK4, cubicBezier, easings, corefn$8, emitterOptions, argSelector2, elesfn, corefn$7, corefn$6, corefn$5, rendererDefaults, corefn$4, corefn$3, styfn$8, TRUE, FALSE, styfn$7, styfn$6, styfn$5, styfn$4, styfn$3, styfn$2, styfn$1, _Style, styfn, corefn$2, defaultSelectionType, corefn$1, fn3, Core, corefn, defaults$7, deprecatedOptionDefaults, getInfo, setInfo, defaults$6, defaults$5, DEBUG, defaults$4, createLayoutInfo, findLCA, _findLCA_aux, printLayoutInfo, randomizePositions, getScaleInBoundsFn, refreshPositions, step, calculateNodeForces, randomDistance, nodeRepulsion2, nodesOverlap, findClippingPoint, calculateEdgeForces, calculateGravityForces, propagateForces, updatePositions, limitForce, _updateAncestryBoundaries, separateComponents, defaults$3, defaults$2, defaults$1, defaults3, layout4, noop5, throwImgErr, BRp$f, BRp$e, BRp$d, x5, y5, v1, v22, sinA, sinA90, radDirection, drawDirection, angle, halfAngle, cRadius, lenOut, radius, limit, startX, startY, stopX, stopY, lastPoint, asVec, invertVec, calcCornerArc, AVOID_IMPOSSIBLE_BEZIER_CONSTANT, AVOID_IMPOSSIBLE_BEZIER_CONSTANT_L, BRp$c, BRp$b, BRp$a, BRp$9, lineAngleFromDelta, lineAngle, bezierAngle, BRp$8, TOO_SMALL_CUT_RECT, warnedCutRect, BRp$7, BRp$6, BRp$5, BRp$4, setGrabState, setGrabbed, setFreed, BRp$3, BRp$2, BRp$1, beforeRenderCallbacks, BaseRenderer, BR, BRp, fullFpsTime, defs, ElementTextureCacheLookup, minTxrH, txrStepH, minLvl$1, maxLvl$1, maxZoom$1, eleTxrSpacing, defTxrWidth, maxTxrW, maxTxrH, minUtility, maxFullness, maxFullnessChecks, deqCost$1, deqAvgCost$1, deqNoDrawCost$1, deqFastCost$1, deqRedrawThreshold$1, maxDeqSize$1, getTxrReasons, initDefaults, ElementTextureCache, ETCp, defNumLayers, minLvl, maxLvl, maxZoom2, deqRedrawThreshold, refineEleDebounceTime, deqCost, deqAvgCost, deqNoDrawCost, deqFastCost, maxDeqSize, invalidThreshold, maxLayerArea, maxLayerDim, useHighQualityEleTxrReqs, LayeredTextureCache, LTCp, layerIdPool, MAX_INT, CRp$b, impl, CRp$a, getZeroRotation, getLabelRotation, getSourceLabelRotation, getTargetLabelRotation, getOpacity, getTextOpacity, CRp$9, drawEdgeOverlayUnderlay, CRp$8, CRp$7, CRp$6, drawNodeOverlayUnderlay, CRp$5, motionBlurDelay, fpsHeight, ARRAY_TYPE, Atlas, AtlasCollection, AtlasManager, AtlasBatchManager, circleSD, rectangleSD, roundRectangleSD, ellipseSD, RENDER_TARGET, TEX_PICKING_MODE, TEXTURE, EDGE_STRAIGHT, EDGE_CURVE_SEGMENT, EDGE_ARROW, RECTANGLE, ROUND_RECTANGLE, BOTTOM_ROUND_RECTANGLE, ELLIPSE, ElementDrawingWebGL, CRp$4, getStyleKeysForLabel, getBoundingBoxForLabel, CRp$3, sin0, cos0, sin2, cos2, ellipseStepSize, i3, CRp$2, CRp$1, CR, CRp, pathsImpld, renderer2, incExts, extensions, modules, extension2, _Stylesheet, sheetfn, version2, cytoscape2;
   var init_cytoscape_esm = __esm({
     "node_modules/cytoscape/dist/cytoscape.esm.mjs"() {
       _window = typeof window === "undefined" ? null : window;
@@ -68015,7 +68268,7 @@ ${lines.join("\n")}`);
           }
         }
       };
-      clone4 = function clone5(obj) {
+      clone3 = function clone4(obj) {
         return extend2({}, obj);
       };
       copy3 = function copy4(obj) {
@@ -68025,7 +68278,7 @@ ${lines.join("\n")}`);
         if (array2(obj)) {
           return obj.slice();
         } else if (plainObject(obj)) {
-          return clone4(obj);
+          return clone3(obj);
         } else {
           return obj;
         }
@@ -72056,7 +72309,7 @@ ${lines.join("\n")}`);
         playing: function playing() {
           return this._private.playing;
         },
-        apply: function apply4() {
+        apply: function apply3() {
           var _p = this._private;
           _p.applying = true;
           _p.started = false;
@@ -72943,8 +73196,8 @@ ${lines.join("\n")}`);
         // just used for identifying when debugging
         query: true,
         regex: "(" + tokens.group + ")",
-        populate: function populate(selector, query, _ref2) {
-          var _ref22 = _slicedToArray2(_ref2, 1), group2 = _ref22[0];
+        populate: function populate(selector, query, _ref) {
+          var _ref2 = _slicedToArray2(_ref, 1), group2 = _ref2[0];
           query.checks.push({
             type: Type3.GROUP,
             value: group2 === "*" ? group2 : group2 + "s"
@@ -77144,8 +77397,8 @@ ${lines.join("\n")}`);
         for (var i4 = 0; i4 < this.length; i4++) {
           var ele = this[i4];
           var json3 = ele.json();
-          var clone8 = new Element2(cy, json3, false);
-          elesArr.push(clone8);
+          var clone7 = new Element2(cy, json3, false);
+          elesArr.push(clone7);
         }
         return new Collection(cy, elesArr);
       };
@@ -85403,7 +85656,7 @@ ${lines.join("\n")}`);
         }
       };
       BRp$b.findEndpoints = function(edge) {
-        var _ref2, _tgtManEndpt$pfValue, _ref22, _srcManEndpt$pfValue;
+        var _ref, _tgtManEndpt$pfValue, _ref2, _srcManEndpt$pfValue;
         var r2 = this;
         var intersect3;
         var source = edge.source()[0];
@@ -85439,8 +85692,8 @@ ${lines.join("\n")}`);
         var p22;
         var p1_i;
         var p2_i;
-        var tgtManEndptPt = (_ref2 = (tgtManEndpt === null || tgtManEndpt === void 0 || (_tgtManEndpt$pfValue = tgtManEndpt.pfValue) === null || _tgtManEndpt$pfValue === void 0 ? void 0 : _tgtManEndpt$pfValue.length) === 2 ? tgtManEndpt.pfValue : null) !== null && _ref2 !== void 0 ? _ref2 : [0, 0];
-        var srcManEndptPt = (_ref22 = (srcManEndpt === null || srcManEndpt === void 0 || (_srcManEndpt$pfValue = srcManEndpt.pfValue) === null || _srcManEndpt$pfValue === void 0 ? void 0 : _srcManEndpt$pfValue.length) === 2 ? srcManEndpt.pfValue : null) !== null && _ref22 !== void 0 ? _ref22 : [0, 0];
+        var tgtManEndptPt = (_ref = (tgtManEndpt === null || tgtManEndpt === void 0 || (_tgtManEndpt$pfValue = tgtManEndpt.pfValue) === null || _tgtManEndpt$pfValue === void 0 ? void 0 : _tgtManEndpt$pfValue.length) === 2 ? tgtManEndpt.pfValue : null) !== null && _ref !== void 0 ? _ref : [0, 0];
+        var srcManEndptPt = (_ref2 = (srcManEndpt === null || srcManEndpt === void 0 || (_srcManEndpt$pfValue = srcManEndpt.pfValue) === null || _srcManEndpt$pfValue === void 0 ? void 0 : _srcManEndpt$pfValue.length) === 2 ? srcManEndpt.pfValue : null) !== null && _ref2 !== void 0 ? _ref2 : [0, 0];
         if (bezier) {
           var cpStart = [rs2.ctrlpts[0], rs2.ctrlpts[1]];
           var cpEnd = multi ? [rs2.ctrlpts[rs2.ctrlpts.length - 2], rs2.ctrlpts[rs2.ctrlpts.length - 1]] : cpStart;
@@ -91920,8 +92173,8 @@ ${lines.join("\n")}`);
           }
         }, {
           key: "getScale",
-          value: function getScale(_ref2) {
-            var w4 = _ref2.w, h3 = _ref2.h;
+          value: function getScale(_ref) {
+            var w4 = _ref.w, h3 = _ref.h;
             var texHeight = this.texHeight, maxTexWidth = this.texSize;
             var scale3 = texHeight / h3;
             var texW = w4 * scale3;
@@ -92663,7 +92916,7 @@ ${lines.join("\n")}`);
         }, {
           key: "invalidate",
           value: function invalidate(eles) {
-            var _ref2 = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {}, type3 = _ref2.type;
+            var _ref = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {}, type3 = _ref.type;
             var atlasManager = this.atlasManager;
             if (type3) {
               return atlasManager.invalidate(eles, {
@@ -107279,7 +107532,7 @@ You have to call mermaid.initialize.`
     };
   }
   function getRawTag2(value2) {
-    var isOwn = hasOwnProperty17.call(value2, symToStringTag3), tag = value2[symToStringTag3];
+    var isOwn = hasOwnProperty18.call(value2, symToStringTag3), tag = value2[symToStringTag3];
     try {
       value2[symToStringTag3] = void 0;
       var unmasked = true;
@@ -107416,7 +107669,7 @@ You have to call mermaid.initialize.`
     var value2 = getValue_default2(object3, key);
     return baseIsNative_default2(value2) ? value2 : void 0;
   }
-  function apply5(func, thisArg, args) {
+  function apply4(func, thisArg, args) {
     switch (args.length) {
       case 0:
         return func.call(thisArg);
@@ -108074,7 +108327,7 @@ You have to call mermaid.initialize.`
   function baseIsSet2(value2) {
     return isObjectLike_default2(value2) && getTag_default2(value2) == setTag42;
   }
-  function baseClone2(value2, bitmask, customizer, key, object3, stack) {
+  function baseClone3(value2, bitmask, customizer, key, object3, stack) {
     var result, isDeep = bitmask & CLONE_DEEP_FLAG3, isFlat = bitmask & CLONE_FLAT_FLAG2, isFull = bitmask & CLONE_SYMBOLS_FLAG3;
     if (customizer) {
       result = object3 ? customizer(value2, key, object3, stack) : customizer(value2);
@@ -108116,11 +108369,11 @@ You have to call mermaid.initialize.`
     stack.set(value2, result);
     if (isSet_default2(value2)) {
       value2.forEach(function(subValue) {
-        result.add(baseClone2(subValue, bitmask, customizer, subValue, value2, stack));
+        result.add(baseClone3(subValue, bitmask, customizer, subValue, value2, stack));
       });
     } else if (isMap_default2(value2)) {
       value2.forEach(function(subValue, key2) {
-        result.set(key2, baseClone2(subValue, bitmask, customizer, key2, value2, stack));
+        result.set(key2, baseClone3(subValue, bitmask, customizer, key2, value2, stack));
       });
     }
     var keysFunc = isFull ? isFlat ? getAllKeysIn_default2 : getAllKeys_default2 : isFlat ? keysIn_default2 : keys_default2;
@@ -108130,11 +108383,11 @@ You have to call mermaid.initialize.`
         key2 = subValue;
         subValue = value2[key2];
       }
-      assignValue_default2(result, key2, baseClone2(subValue, bitmask, customizer, key2, value2, stack));
+      assignValue_default2(result, key2, baseClone3(subValue, bitmask, customizer, key2, value2, stack));
     });
     return result;
   }
-  function clone6(value2) {
+  function clone5(value2) {
     return baseClone_default2(value2, CLONE_SYMBOLS_FLAG22);
   }
   function compact(array4) {
@@ -111342,7 +111595,7 @@ See https://chevrotain.io/docs/guide/resolving_lexer_errors.html#UNREACHABLE`;
     return this.__data__.has(key);
   }
   function getRawTag22(value2) {
-    var isOwn = hasOwnProperty18.call(value2, symToStringTag32), tag = value2[symToStringTag32];
+    var isOwn = hasOwnProperty182.call(value2, symToStringTag32), tag = value2[symToStringTag32];
     try {
       value2[symToStringTag32] = void 0;
       var unmasked = true;
@@ -114078,7 +114331,7 @@ For Further details.`;
   function isWardley(item) {
     return reflection2.isInstance(item, Wardley.$type);
   }
-  var __create2, __defProp3, __getOwnPropDesc2, __getOwnPropNames2, __getProtoOf2, __hasOwnProp2, __name2, __esm2, __commonJS2, __export3, __copyProps2, __reExport, __toESM2, __toCommonJS, main_exports, DocumentUri, URI, integer3, uinteger, Position, Range, Location, LocationLink, Color3, ColorInformation, ColorPresentation, FoldingRangeKind, FoldingRange, DiagnosticRelatedInformation, DiagnosticSeverity, DiagnosticTag, CodeDescription, Diagnostic, Command, TextEdit, ChangeAnnotation, ChangeAnnotationIdentifier, AnnotatedTextEdit, TextDocumentEdit, CreateFile, RenameFile, DeleteFile, WorkspaceEdit, TextEditChangeImpl, ChangeAnnotations, WorkspaceChange, TextDocumentIdentifier, VersionedTextDocumentIdentifier, OptionalVersionedTextDocumentIdentifier, TextDocumentItem, MarkupKind, MarkupContent, CompletionItemKind, InsertTextFormat, CompletionItemTag, InsertReplaceEdit, InsertTextMode, CompletionItemLabelDetails, CompletionItem, CompletionList, MarkedString, Hover, ParameterInformation, SignatureInformation, DocumentHighlightKind, DocumentHighlight, SymbolKind, SymbolTag, SymbolInformation, WorkspaceSymbol, DocumentSymbol, CodeActionKind, CodeActionTriggerKind, CodeActionContext, CodeAction, CodeLens, FormattingOptions, DocumentLink, SelectionRange, SemanticTokenTypes, SemanticTokenModifiers, SemanticTokens, InlineValueText, InlineValueVariableLookup, InlineValueEvaluatableExpression, InlineValueContext, InlayHintKind, InlayHintLabelPart, InlayHint, StringValue, InlineCompletionItem, InlineCompletionList, InlineCompletionTriggerKind, SelectedCompletionInfo, InlineCompletionContext, WorkspaceFolder, EOL, TextDocument, FullTextDocument, Is2, init_main, require_ral, require_is, require_events, require_cancellation, require_messages, require_linkedMap, require_disposable, require_sharedArrayCancellation, require_semaphore, require_messageReader, require_messageWriter, require_messageBuffer, require_connection, require_api, require_ril, require_main, require_browser, require_messages2, require_is2, require_protocol_implementation, require_protocol_typeDefinition, require_protocol_workspaceFolder, require_protocol_configuration, require_protocol_colorProvider, require_protocol_foldingRange, require_protocol_declaration, require_protocol_selectionRange, require_protocol_progress, require_protocol_callHierarchy, require_protocol_semanticTokens, require_protocol_showDocument, require_protocol_linkedEditingRange, require_protocol_fileOperations, require_protocol_moniker, require_protocol_typeHierarchy, require_protocol_inlineValue, require_protocol_inlayHint, require_protocol_diagnostic, require_protocol_notebook, require_protocol_inlineCompletion, require_protocol, require_connection2, require_api2, require_main2, lib_exports, cst_utils_exports, AbstractAstReflection, StreamImpl, EMPTY_STREAM, DONE_RESULT, TreeStreamImpl, Reduction, ast_utils_exports, ast_exports, LangiumGrammarTerminals, AbstractElement, AbstractParserRule, AbstractRule, AbstractType, Action, Alternatives, ArrayLiteral, ArrayType, Assignment, BooleanLiteral, CharacterRange, Condition, Conjunction, CrossReference, Disjunction, EndOfFile, Grammar, GrammarImport, Group, InferredType, InfixRule, InfixRuleOperatorList, InfixRuleOperators, Interface, Keyword2, NamedArgument, NegatedToken, Negation, NumberLiteral, Parameter, ParameterReference, ParserRule, ReferenceType, RegexToken, ReturnType, RuleCall, SimpleType, StringLiteral, TerminalAlternatives, TerminalElement, TerminalGroup, TerminalRule, TerminalRuleCall, Type4, TypeAttribute, TypeDefinition, UnionType, UnorderedGroup, UntilToken, ValueLiteral, Wildcard, LangiumGrammarAstReflection, reflection, RangeComparison, DefaultNameRegexp, grammar_utils_exports, ErrorWithLocation, regexp_utils_exports, digitsCharCodes, wordCharCodes, whitespaceCodes, hexDigitPattern, decimalPattern, decimalPatternNoZero, RegExpParser, BaseRegExpVisitor, NEWLINE_REGEXP, regexpParser, TerminalRegExpVisitor, visitor, whitespaceCharacters, WILDCARD, freeGlobal2, freeGlobal_default2, freeSelf2, root3, root_default2, Symbol22, Symbol_default2, objectProto20, hasOwnProperty17, nativeObjectToString3, symToStringTag3, getRawTag_default2, objectProto22, nativeObjectToString22, objectToString_default2, nullTag2, undefinedTag2, symToStringTag22, baseGetTag_default2, isObjectLike_default2, symbolTag6, isSymbol_default2, arrayMap_default2, isArray3, isArray_default2, INFINITY5, symbolProto4, symbolToString3, baseToString_default2, reWhitespace2, trimmedEndIndex_default2, reTrimStart2, baseTrim_default2, isObject_default2, NAN2, reIsBadHex2, reIsBinary2, reIsOctal2, freeParseInt2, toNumber_default2, INFINITY22, MAX_INTEGER2, toFinite_default2, toInteger_default2, identity_default5, asyncTag2, funcTag4, genTag3, proxyTag2, isFunction_default2, coreJsData2, coreJsData_default2, maskSrcKey2, isMasked_default2, funcProto4, funcToString4, toSource_default2, reRegExpChar2, reIsHostCtor2, funcProto22, objectProto32, funcToString22, hasOwnProperty22, reIsNative2, baseIsNative_default2, getValue_default2, getNative_default2, WeakMap3, WeakMap_default2, objectCreate2, baseCreate2, baseCreate_default2, apply_default2, noop_default3, copyArray_default2, HOT_COUNT2, HOT_SPAN2, nativeNow2, shortOut_default2, constant_default8, defineProperty2, defineProperty_default2, baseSetToString2, baseSetToString_default2, setToString2, setToString_default2, arrayEach_default2, baseFindIndex_default2, baseIsNaN_default2, strictIndexOf_default2, baseIndexOf_default2, arrayIncludes_default2, MAX_SAFE_INTEGER3, reIsUint2, isIndex_default2, baseAssignValue_default2, eq_default2, objectProto42, hasOwnProperty32, assignValue_default2, copyObject_default2, nativeMax4, overRest_default2, baseRest_default2, MAX_SAFE_INTEGER22, isLength_default2, isArrayLike_default2, isIterateeCall_default2, createAssigner_default2, objectProto52, isPrototype_default2, baseTimes_default2, argsTag5, baseIsArguments_default2, objectProto62, hasOwnProperty42, propertyIsEnumerable3, isArguments3, isArguments_default2, stubFalse_default2, freeExports4, freeModule4, moduleExports4, Buffer22, nativeIsBuffer2, isBuffer3, isBuffer_default2, argsTag22, arrayTag5, boolTag5, dateTag6, errorTag4, funcTag22, mapTag10, numberTag6, objectTag7, regexpTag6, setTag10, stringTag7, weakMapTag4, arrayBufferTag6, dataViewTag7, float32Tag4, float64Tag4, int8Tag4, int16Tag4, int32Tag4, uint8Tag4, uint8ClampedTag4, uint16Tag4, uint32Tag4, typedArrayTags2, baseIsTypedArray_default2, baseUnary_default2, freeExports22, freeModule22, moduleExports22, freeProcess2, nodeUtil2, nodeUtil_default2, nodeIsTypedArray2, isTypedArray4, isTypedArray_default2, objectProto72, hasOwnProperty52, arrayLikeKeys_default2, overArg_default2, nativeKeys2, nativeKeys_default2, objectProto82, hasOwnProperty62, baseKeys_default2, keys_default2, objectProto92, hasOwnProperty72, assign6, assign_default, nativeKeysIn_default2, objectProto102, hasOwnProperty82, baseKeysIn_default2, keysIn_default2, reIsDeepProp2, reIsPlainProp2, isKey_default2, nativeCreate2, nativeCreate_default2, hashClear_default2, hashDelete_default2, HASH_UNDEFINED4, objectProto112, hasOwnProperty92, hashGet_default2, objectProto122, hasOwnProperty102, hashHas_default2, HASH_UNDEFINED22, hashSet_default2, Hash_default2, listCacheClear_default2, assocIndexOf_default2, arrayProto2, splice2, listCacheDelete_default2, listCacheGet_default2, listCacheHas_default2, listCacheSet_default2, ListCache_default2, Map22, Map_default2, mapCacheClear_default2, isKeyable_default2, getMapData_default2, mapCacheDelete_default2, mapCacheGet_default2, mapCacheHas_default2, mapCacheSet_default2, MapCache_default2, FUNC_ERROR_TEXT2, memoize_default2, MAX_MEMOIZE_SIZE2, memoizeCapped_default2, rePropName2, reEscapeChar2, stringToPath2, stringToPath_default2, toString_default2, castPath_default2, INFINITY32, toKey_default2, baseGet_default2, get_default2, arrayPush_default2, spreadableSymbol2, isFlattenable_default2, baseFlatten_default2, flatten_default2, getPrototype2, getPrototype_default2, baseSlice_default, arrayReduce_default2, stackClear_default2, stackDelete_default2, stackGet_default2, stackHas_default2, LARGE_ARRAY_SIZE3, stackSet_default2, Stack_default2, baseAssign_default2, baseAssignIn_default2, freeExports32, freeModule32, moduleExports32, Buffer32, allocUnsafe2, cloneBuffer_default2, arrayFilter_default2, stubArray_default2, objectProto132, propertyIsEnumerable22, nativeGetSymbols3, getSymbols3, getSymbols_default2, copySymbols_default2, nativeGetSymbols22, getSymbolsIn2, getSymbolsIn_default2, copySymbolsIn_default2, baseGetAllKeys_default2, getAllKeys_default2, getAllKeysIn_default2, DataView3, DataView_default2, Promise22, Promise_default2, Set22, Set_default2, mapTag22, objectTag22, promiseTag2, setTag22, weakMapTag22, dataViewTag22, dataViewCtorString2, mapCtorString2, promiseCtorString2, setCtorString2, weakMapCtorString2, getTag3, getTag_default2, objectProto142, hasOwnProperty112, initCloneArray_default2, Uint8Array22, Uint8Array_default2, cloneArrayBuffer_default2, cloneDataView_default2, reFlags2, cloneRegExp_default2, symbolProto22, symbolValueOf3, cloneSymbol_default2, cloneTypedArray_default2, boolTag22, dateTag22, mapTag32, numberTag22, regexpTag22, setTag32, stringTag22, symbolTag22, arrayBufferTag22, dataViewTag32, float32Tag22, float64Tag22, int8Tag22, int16Tag22, int32Tag22, uint8Tag22, uint8ClampedTag22, uint16Tag22, uint32Tag22, initCloneByTag_default2, initCloneObject_default2, mapTag42, baseIsMap_default2, nodeIsMap2, isMap2, isMap_default2, setTag42, baseIsSet_default2, nodeIsSet2, isSet2, isSet_default2, CLONE_DEEP_FLAG3, CLONE_FLAT_FLAG2, CLONE_SYMBOLS_FLAG3, argsTag32, arrayTag22, boolTag32, dateTag32, errorTag22, funcTag32, genTag22, mapTag52, numberTag32, objectTag32, regexpTag32, setTag52, stringTag32, symbolTag32, weakMapTag32, arrayBufferTag32, dataViewTag42, float32Tag32, float64Tag32, int8Tag32, int16Tag32, int32Tag32, uint8Tag32, uint8ClampedTag32, uint16Tag32, uint32Tag32, cloneableTags2, baseClone_default2, CLONE_SYMBOLS_FLAG22, clone_default2, compact_default, HASH_UNDEFINED32, setCacheAdd_default2, setCacheHas_default2, SetCache_default2, arraySome_default2, cacheHas_default2, COMPARE_PARTIAL_FLAG7, COMPARE_UNORDERED_FLAG5, equalArrays_default2, mapToArray_default2, setToArray_default2, COMPARE_PARTIAL_FLAG22, COMPARE_UNORDERED_FLAG22, boolTag42, dateTag42, errorTag32, mapTag62, numberTag42, regexpTag42, setTag62, stringTag42, symbolTag42, arrayBufferTag42, dataViewTag52, symbolProto32, symbolValueOf22, equalByTag_default2, COMPARE_PARTIAL_FLAG32, objectProto152, hasOwnProperty122, equalObjects_default2, COMPARE_PARTIAL_FLAG42, argsTag42, arrayTag32, objectTag42, objectProto162, hasOwnProperty132, baseIsEqualDeep_default2, baseIsEqual_default2, COMPARE_PARTIAL_FLAG52, COMPARE_UNORDERED_FLAG32, baseIsMatch_default2, isStrictComparable_default2, getMatchData_default2, matchesStrictComparable_default2, baseMatches_default2, baseHasIn_default2, hasPath_default2, hasIn_default2, COMPARE_PARTIAL_FLAG62, COMPARE_UNORDERED_FLAG42, baseMatchesProperty_default2, baseProperty_default2, basePropertyDeep_default2, property_default3, baseIteratee_default2, arrayAggregator_default, createBaseFor_default2, baseFor2, baseFor_default2, baseForOwn_default2, createBaseEach_default2, baseEach2, baseEach_default2, baseAggregator_default, createAggregator_default, objectProto172, hasOwnProperty142, defaults4, defaults_default2, isArrayLikeObject_default2, arrayIncludesWith_default2, LARGE_ARRAY_SIZE22, baseDifference_default, difference, difference_default, last_default2, drop_default, dropRight_default, castFunction_default2, forEach_default2, arrayEvery_default, baseEvery_default, every_default, baseFilter_default2, filter_default4, createFind_default2, nativeMax22, findIndex_default2, find3, find_default3, head_default, baseMap_default2, map_default2, flatMap_default, objectProto182, hasOwnProperty152, groupBy, groupBy_default, objectProto192, hasOwnProperty162, baseHas_default2, has_default2, stringTag52, isString_default2, baseValues_default2, values_default2, nativeMax32, includes_default, nativeMax42, indexOf_default, mapTag72, setTag72, objectProto202, hasOwnProperty172, isEmpty_default2, regexpTag52, baseIsRegExp_default, nodeIsRegExp, isRegExp, isRegExp_default, isUndefined_default2, FUNC_ERROR_TEXT22, negate_default, baseSet_default2, basePickBy_default2, pickBy_default, baseReduce_default2, reduce_default2, reject_default, baseSome_default, some_default, INFINITY42, createSet2, createSet_default2, LARGE_ARRAY_SIZE32, baseUniq_default2, uniq_default, AbstractProduction, NonTerminal, Rule, Alternative, Option2, RepetitionMandatory, RepetitionMandatoryWithSeparator, Repetition, RepetitionWithSeparator, Alternation, Terminal, GAstVisitor, RestWalker, IN, ResyncFollowsWalker, regExpAstCache, regExpParser, complementErrorMessage, failedOptimizationPrefixMsg, CharCodeFinder, PATTERN, DEFAULT_MODE, MODES, end_of_input, start_of_input, LineTerminatorOptimizedTester, minOptimizationVal, charCodeToOptimizedIdxMap, tokenShortNameIdx, tokenIdxToClass, defaultLexerErrorProvider, LexerDefinitionErrorType, DEFAULT_LEXER_CONFIG, Lexer2, PARENT, CATEGORIES, LABEL, GROUP, PUSH_MODE, POP_MODE, LONGER_ALT, LINE_BREAKS, START_CHARS_HINT, EOF, defaultParserErrorProvider, defaultGrammarResolverErrorProvider, defaultGrammarValidatorErrorProvider, GastRefResolverVisitor, AbstractNextPossibleTokensWalker, NextAfterTokenWalker, AbstractNextTerminalAfterProductionWalker, NextTerminalAfterManyWalker, NextTerminalAfterManySepWalker, NextTerminalAfterAtLeastOneWalker, NextTerminalAfterAtLeastOneSepWalker, PROD_TYPE, RestDefinitionFinderWalker, InsideDefinitionFinderVisitor, OccurrenceValidationCollector, OrCollector, RepetitionCollector, MISMATCHED_TOKEN_EXCEPTION, NO_VIABLE_ALT_EXCEPTION, EARLY_EXIT_EXCEPTION, NOT_ALL_INPUT_PARSED_EXCEPTION, RECOGNITION_EXCEPTION_NAMES, RecognitionException, MismatchedTokenException, NoViableAltException, NotAllInputParsedException, EarlyExitException, EOF_FOLLOW_KEY, IN_RULE_RECOVERY_EXCEPTION, InRuleRecoveryException, Recoverable, BITS_FOR_METHOD_TYPE, BITS_FOR_OCCURRENCE_IDX, BITS_FOR_ALT_IDX, OR_IDX, OPTION_IDX, MANY_IDX, AT_LEAST_ONE_IDX, MANY_SEP_IDX, AT_LEAST_ONE_SEP_IDX, BITS_START_FOR_ALT_IDX, LLkLookaheadStrategy, LooksAhead, DslMethodsCollectorVisitor, collectorVisitor, NAME, CstVisitorDefinitionError, TreeBuilder, LexerAdapter, RecognizerApi, RecognizerEngine, ErrorHandler, ContentAssist, RECORDING_NULL_OBJECT, HANDLE_SEPARATOR, MAX_METHOD_IDX, RFT, RECORDING_PHASE_TOKEN, RECORDING_PHASE_CSTNODE, GastRecorder, PerformanceTracer, END_OF_FILE, DEFAULT_PARSER_CONFIG, DEFAULT_RULE_CONFIG, ParserDefinitionErrorType, Parser2, EmbeddedActionsParser, arrayMap_default22, listCacheClear_default22, eq_default22, assocIndexOf_default22, arrayProto22, splice22, listCacheDelete_default22, listCacheGet_default22, listCacheHas_default22, listCacheSet_default22, ListCache_default22, stackClear_default22, stackDelete_default22, stackGet_default22, stackHas_default22, freeGlobal22, freeGlobal_default22, freeSelf22, root22, root_default22, Symbol3, Symbol_default22, objectProto21, hasOwnProperty18, nativeObjectToString32, symToStringTag32, getRawTag_default22, objectProto222, nativeObjectToString4, objectToString_default22, nullTag22, undefinedTag22, symToStringTag4, baseGetTag_default22, isObject_default22, asyncTag22, funcTag42, genTag32, proxyTag22, isFunction_default22, coreJsData22, coreJsData_default22, maskSrcKey22, isMasked_default22, funcProto32, funcToString32, toSource_default22, reRegExpChar22, reIsHostCtor22, funcProto42, objectProto23, funcToString42, hasOwnProperty19, reIsNative22, baseIsNative_default22, getValue_default22, getNative_default22, Map3, Map_default22, nativeCreate22, nativeCreate_default22, hashClear_default22, hashDelete_default22, HASH_UNDEFINED42, objectProto24, hasOwnProperty20, hashGet_default22, objectProto25, hasOwnProperty21, hashHas_default22, HASH_UNDEFINED5, hashSet_default22, Hash_default22, mapCacheClear_default22, isKeyable_default22, getMapData_default22, mapCacheDelete_default22, mapCacheGet_default22, mapCacheHas_default22, mapCacheSet_default22, MapCache_default22, LARGE_ARRAY_SIZE4, stackSet_default22, Stack_default22, HASH_UNDEFINED6, setCacheAdd_default22, setCacheHas_default22, SetCache_default22, arraySome_default22, cacheHas_default22, COMPARE_PARTIAL_FLAG72, COMPARE_UNORDERED_FLAG52, equalArrays_default22, Uint8Array3, Uint8Array_default22, mapToArray_default22, setToArray_default22, COMPARE_PARTIAL_FLAG8, COMPARE_UNORDERED_FLAG6, boolTag52, dateTag52, errorTag42, mapTag82, numberTag52, regexpTag62, setTag82, stringTag62, symbolTag52, arrayBufferTag52, dataViewTag62, symbolProto42, symbolValueOf32, equalByTag_default22, arrayPush_default22, isArray22, isArray_default22, baseGetAllKeys_default22, arrayFilter_default22, stubArray_default22, objectProto26, propertyIsEnumerable32, nativeGetSymbols32, getSymbols22, getSymbols_default22, baseTimes_default22, isObjectLike_default22, argsTag52, baseIsArguments_default22, objectProto27, hasOwnProperty222, propertyIsEnumerable4, isArguments22, isArguments_default22, stubFalse_default22, freeExports42, freeModule42, moduleExports42, Buffer4, nativeIsBuffer22, isBuffer22, isBuffer_default22, MAX_SAFE_INTEGER32, reIsUint22, isIndex_default22, MAX_SAFE_INTEGER4, isLength_default22, argsTag6, arrayTag42, boolTag6, dateTag62, errorTag5, funcTag5, mapTag92, numberTag62, objectTag52, regexpTag7, setTag92, stringTag72, weakMapTag42, arrayBufferTag62, dataViewTag72, float32Tag42, float64Tag42, int8Tag42, int16Tag42, int32Tag42, uint8Tag42, uint8ClampedTag42, uint16Tag42, uint32Tag42, typedArrayTags22, baseIsTypedArray_default22, baseUnary_default22, freeExports5, freeModule5, moduleExports5, freeProcess22, nodeUtil22, nodeUtil_default22, nodeIsTypedArray22, isTypedArray22, isTypedArray_default22, objectProto28, hasOwnProperty23, arrayLikeKeys_default22, objectProto29, isPrototype_default22, overArg_default22, nativeKeys22, nativeKeys_default22, objectProto30, hasOwnProperty24, baseKeys_default22, isArrayLike_default22, keys_default22, getAllKeys_default22, COMPARE_PARTIAL_FLAG9, objectProto31, hasOwnProperty25, equalObjects_default22, DataView22, DataView_default22, Promise3, Promise_default22, Set3, Set_default22, WeakMap22, WeakMap_default22, mapTag102, objectTag62, promiseTag22, setTag102, weakMapTag5, dataViewTag8, dataViewCtorString22, mapCtorString22, promiseCtorString22, setCtorString22, weakMapCtorString22, getTag22, getTag_default22, COMPARE_PARTIAL_FLAG10, argsTag7, arrayTag52, objectTag72, objectProto322, hasOwnProperty26, baseIsEqualDeep_default22, baseIsEqual_default22, COMPARE_PARTIAL_FLAG11, COMPARE_UNORDERED_FLAG7, baseIsMatch_default22, isStrictComparable_default22, getMatchData_default22, matchesStrictComparable_default22, baseMatches_default22, symbolTag62, isSymbol_default22, reIsDeepProp22, reIsPlainProp22, isKey_default22, FUNC_ERROR_TEXT3, memoize_default22, MAX_MEMOIZE_SIZE22, memoizeCapped_default22, rePropName22, reEscapeChar22, stringToPath22, stringToPath_default22, INFINITY52, symbolProto5, symbolToString22, baseToString_default22, toString_default22, castPath_default22, INFINITY6, toKey_default22, baseGet_default22, get_default22, baseHasIn_default22, hasPath_default22, hasIn_default22, COMPARE_PARTIAL_FLAG12, COMPARE_UNORDERED_FLAG8, baseMatchesProperty_default22, identity_default22, baseProperty_default22, basePropertyDeep_default22, property_default22, baseIteratee_default22, createBaseFor_default22, baseFor22, baseFor_default22, baseForOwn_default22, createBaseEach_default22, baseEach22, baseEach_default22, baseMap_default22, map_default22, baseFilter_default22, filter_default22, ATN_BASIC, ATN_RULE_START, ATN_PLUS_BLOCK_START, ATN_STAR_BLOCK_START, ATN_RULE_STOP, ATN_BLOCK_END, ATN_STAR_LOOP_BACK, ATN_STAR_LOOP_ENTRY, ATN_PLUS_LOOP_BACK, ATN_LOOP_END, AbstractTransition, AtomTransition, EpsilonTransition, RuleTransition, DFA_ERROR, ATNConfigSet, baseExtremum_default2, baseLt_default2, min_default2, spreadableSymbol22, isFlattenable_default22, baseFlatten_default22, flatMap_default2, baseFindIndex_default22, baseIsNaN_default22, strictIndexOf_default22, baseIndexOf_default22, arrayIncludes_default22, arrayIncludesWith_default22, noop_default22, INFINITY7, createSet22, createSet_default22, LARGE_ARRAY_SIZE5, baseUniq_default22, uniqBy_default, flatten_default22, arrayEach_default22, castFunction_default22, forEach_default22, mapTag11, setTag11, objectProto33, hasOwnProperty27, isEmpty_default22, arrayReduce_default22, baseReduce_default22, reduce_default22, PredicateSet, EMPTY_PREDICATES, LLStarLookaheadStrategy, CstNodeBuilder, AbstractCstNode, LeafCstNodeImpl, CompositeCstNodeImpl, CstNodeContainer, RootCstNodeImpl, DatatypeSymbol, ruleSuffix, withRuleSuffix, AbstractLangiumParser, LangiumParser, AbstractParserErrorMessageProvider, LangiumParserErrorMessageProvider, LangiumCompletionParser, defaultConfig3, ChevrotainWrapper, ProfilerWrapper, DefaultTokenBuilder, DefaultValueConverter, ValueConverter, cancellation_exports, lastTick, globalInterruptionPeriod, OperationCancelled, Deferred, FullTextDocument2, TextDocument2, LIB, URI2, Utils2, UriUtils, UriTrie, DocumentState, DefaultLangiumDocumentFactory, DefaultLangiumDocuments, RefResolving, DefaultLinker, DefaultNameProvider, DefaultReferences, MultiMap, BiMap, DefaultScopeComputation, StreamScope, MapScope, MultiMapScope, EMPTY_SCOPE, DisposableCache, SimpleCache, ContextCache, DocumentCache, WorkspaceCache, DefaultScopeProvider, DefaultJsonSerializer, DefaultServiceRegistry, ValidationCategory, ValidationRegistry, VALIDATE_EACH_NODE, DefaultDocumentValidator, DocumentValidator, DefaultAstNodeDescriptionProvider, DefaultReferenceDescriptionProvider, DefaultAstNodeLocator, event_exports, DefaultConfigurationProvider, import_vscode_languageserver_protocol, Disposable, DefaultDocumentBuilder, DefaultIndexManager, DefaultWorkspaceManager, DefaultLexerErrorMessageProvider, DEFAULT_TOKENIZE_OPTIONS, DefaultLexer, tagRegex, inlineTagRegex, nonWhitespaceRegex, whitespaceEndRegex, JSDocCommentImpl, JSDocTagImpl, JSDocTextImpl, JSDocLineImpl, JSDocDocumentationProvider, DefaultCommentProvider, DefaultAsyncParser, AbstractThreadedAsyncParser, ParserWorker, DefaultWorkspaceLock, DefaultHydrator, Module, isProxy, __requested__, indentationBuilderDefaultOptions, LexingMode, IndentationAwareTokenBuilder, IndentationAwareLexer, utils_exports, EmptyFileSystemProvider, EmptyFileSystem, minimalGrammarModule, minimalSharedGrammarModule, DefaultLangiumProfiler, ProfilingTask, ArchitectureGrammar, CynefinGrammar, EventModeling, GitGraphGrammar, InfoGrammar, PacketGrammar, PieGrammar, RadarGrammar, RailroadAbnfGrammar, RailroadEbnfGrammar, RailroadGrammar, RailroadPegGrammar, TreemapGrammar, TreeViewGrammar, WardleyGrammar, MermaidTerminals, AbnfAlternation, AbnfConcatenation, AbnfElement, AbnfGroup, AbnfNumVal, AbnfOptionalGroup, AbnfPrimary, AbnfRule, AbnfRuleName, AbnfStringLiteral, Accelerator, Alignment, Anchor2, Annotation, Annotations, Architecture, Axis, Branch, Checkout, CherryPicking, ClassDefStatement, Commit, Common, Component, Curve, Cynefin, Deaccelerator, Decorator, Direction, DomainBlock, DomainItem, EbnfChoice, EbnfExceptionPostfix, EbnfGroup, EbnfNonTerminal, EbnfOneOrMorePostfix, EbnfOptional, EbnfOptionalPostfix, EbnfPostfix, EbnfPrimary, EbnfRepetition, EbnfRule, EbnfSequence, EbnfSpecial, EbnfTerm, EbnfTerminal, EbnfZeroOrMorePostfix, Edge, EmDataEntity, EmFrame, EmGwt, EmGwtStatement, EmModelEntity, EmNoteEntity, EmResetFrame, EmTimeFrame, Entry, EventModel, Evolution, EvolutionStage, Evolve, GitGraph, Group2, Info, Item, Junction, Label, Leaf, Link, Merge, Note, Option22, Packet, PacketBlock, PegAny, PegGroup, PegIdentifier, PegLiteral, PegOrderedChoice, PegPrefix, PegPrimary, PegRule, PegSequence, PegSuffix, Pie, PieSection, Pipeline, PipelineComponent, Radar, Railroad, RailroadAbnf, RailroadChoiceExpr, RailroadEbnf, RailroadExpression, RailroadNonTerminalExpr, RailroadOneOrMoreExpr, RailroadOptionalExpr, RailroadPeg, RailroadRule, RailroadSequenceExpr, RailroadSpecialExpr, RailroadTerminalExpr, RailroadZeroOrMoreExpr, Section, Service, Size, Statement, Transition2, Treemap, TreemapRow, TreeNode, TreeView, Wardley, MermaidAstReflection, reflection2, loadedArchitectureGrammarGrammar, ArchitectureGrammarGrammar, loadedCynefinGrammarGrammar, CynefinGrammarGrammar, loadedEventModelingGrammar, EventModelingGrammar, loadedGitGraphGrammarGrammar, GitGraphGrammarGrammar, loadedInfoGrammarGrammar, InfoGrammarGrammar, loadedPacketGrammarGrammar, PacketGrammarGrammar, loadedPieGrammarGrammar, PieGrammarGrammar, loadedRadarGrammarGrammar, RadarGrammarGrammar, loadedRailroadAbnfGrammarGrammar, RailroadAbnfGrammarGrammar, loadedRailroadEbnfGrammarGrammar, RailroadEbnfGrammarGrammar, loadedRailroadGrammarGrammar, RailroadGrammarGrammar, loadedRailroadPegGrammarGrammar, RailroadPegGrammarGrammar, loadedTreemapGrammarGrammar, TreemapGrammarGrammar, loadedTreeViewGrammarGrammar, TreeViewGrammarGrammar, loadedWardleyGrammarGrammar, WardleyGrammarGrammar, ArchitectureGrammarLanguageMetaData, CynefinGrammarLanguageMetaData, EventModelingLanguageMetaData, GitGraphGrammarLanguageMetaData, InfoGrammarLanguageMetaData, PacketGrammarLanguageMetaData, PieGrammarLanguageMetaData, RadarGrammarLanguageMetaData, RailroadAbnfGrammarLanguageMetaData, RailroadEbnfGrammarLanguageMetaData, RailroadGrammarLanguageMetaData, RailroadPegGrammarLanguageMetaData, TreemapGrammarLanguageMetaData, TreeViewGrammarLanguageMetaData, WardleyGrammarLanguageMetaData, MermaidGeneratedSharedModule, ArchitectureGrammarGeneratedModule, CynefinGrammarGeneratedModule, EventModelingGeneratedModule, GitGraphGrammarGeneratedModule, InfoGrammarGeneratedModule, PacketGrammarGeneratedModule, PieGrammarGeneratedModule, RadarGrammarGeneratedModule, RailroadAbnfGrammarGeneratedModule, RailroadEbnfGrammarGeneratedModule, RailroadGrammarGeneratedModule, RailroadPegGrammarGeneratedModule, TreemapGrammarGeneratedModule, TreeViewGrammarGeneratedModule, WardleyGrammarGeneratedModule, accessibilityDescrRegex, accessibilityTitleRegex, titleRegex, rulesRegexes, AbstractMermaidValueConverter, CommonValueConverter, AbstractMermaidTokenBuilder, CommonTokenBuilder;
+  var __create2, __defProp3, __getOwnPropDesc2, __getOwnPropNames2, __getProtoOf2, __hasOwnProp2, __name2, __esm2, __commonJS2, __export3, __copyProps2, __reExport, __toESM2, __toCommonJS, main_exports, DocumentUri, URI, integer3, uinteger, Position, Range, Location, LocationLink, Color3, ColorInformation, ColorPresentation, FoldingRangeKind, FoldingRange, DiagnosticRelatedInformation, DiagnosticSeverity, DiagnosticTag, CodeDescription, Diagnostic, Command, TextEdit, ChangeAnnotation, ChangeAnnotationIdentifier, AnnotatedTextEdit, TextDocumentEdit, CreateFile, RenameFile, DeleteFile, WorkspaceEdit, TextEditChangeImpl, ChangeAnnotations, WorkspaceChange, TextDocumentIdentifier, VersionedTextDocumentIdentifier, OptionalVersionedTextDocumentIdentifier, TextDocumentItem, MarkupKind, MarkupContent, CompletionItemKind, InsertTextFormat, CompletionItemTag, InsertReplaceEdit, InsertTextMode, CompletionItemLabelDetails, CompletionItem, CompletionList, MarkedString, Hover, ParameterInformation, SignatureInformation, DocumentHighlightKind, DocumentHighlight, SymbolKind, SymbolTag, SymbolInformation, WorkspaceSymbol, DocumentSymbol, CodeActionKind, CodeActionTriggerKind, CodeActionContext, CodeAction, CodeLens, FormattingOptions, DocumentLink, SelectionRange, SemanticTokenTypes, SemanticTokenModifiers, SemanticTokens, InlineValueText, InlineValueVariableLookup, InlineValueEvaluatableExpression, InlineValueContext, InlayHintKind, InlayHintLabelPart, InlayHint, StringValue, InlineCompletionItem, InlineCompletionList, InlineCompletionTriggerKind, SelectedCompletionInfo, InlineCompletionContext, WorkspaceFolder, EOL, TextDocument, FullTextDocument, Is2, init_main, require_ral, require_is, require_events, require_cancellation, require_messages, require_linkedMap, require_disposable, require_sharedArrayCancellation, require_semaphore, require_messageReader, require_messageWriter, require_messageBuffer, require_connection, require_api, require_ril, require_main, require_browser, require_messages2, require_is2, require_protocol_implementation, require_protocol_typeDefinition, require_protocol_workspaceFolder, require_protocol_configuration, require_protocol_colorProvider, require_protocol_foldingRange, require_protocol_declaration, require_protocol_selectionRange, require_protocol_progress, require_protocol_callHierarchy, require_protocol_semanticTokens, require_protocol_showDocument, require_protocol_linkedEditingRange, require_protocol_fileOperations, require_protocol_moniker, require_protocol_typeHierarchy, require_protocol_inlineValue, require_protocol_inlayHint, require_protocol_diagnostic, require_protocol_notebook, require_protocol_inlineCompletion, require_protocol, require_connection2, require_api2, require_main2, lib_exports, cst_utils_exports, AbstractAstReflection, StreamImpl, EMPTY_STREAM, DONE_RESULT, TreeStreamImpl, Reduction, ast_utils_exports, ast_exports, LangiumGrammarTerminals, AbstractElement, AbstractParserRule, AbstractRule, AbstractType, Action, Alternatives, ArrayLiteral, ArrayType, Assignment, BooleanLiteral, CharacterRange, Condition, Conjunction, CrossReference, Disjunction, EndOfFile, Grammar, GrammarImport, Group, InferredType, InfixRule, InfixRuleOperatorList, InfixRuleOperators, Interface, Keyword2, NamedArgument, NegatedToken, Negation, NumberLiteral, Parameter, ParameterReference, ParserRule, ReferenceType, RegexToken, ReturnType, RuleCall, SimpleType, StringLiteral, TerminalAlternatives, TerminalElement, TerminalGroup, TerminalRule, TerminalRuleCall, Type4, TypeAttribute, TypeDefinition, UnionType, UnorderedGroup, UntilToken, ValueLiteral, Wildcard, LangiumGrammarAstReflection, reflection, RangeComparison, DefaultNameRegexp, grammar_utils_exports, ErrorWithLocation, regexp_utils_exports, digitsCharCodes, wordCharCodes, whitespaceCodes, hexDigitPattern, decimalPattern, decimalPatternNoZero, RegExpParser, BaseRegExpVisitor, NEWLINE_REGEXP, regexpParser, TerminalRegExpVisitor, visitor, whitespaceCharacters, WILDCARD, freeGlobal2, freeGlobal_default2, freeSelf2, root3, root_default2, Symbol22, Symbol_default2, objectProto20, hasOwnProperty18, nativeObjectToString3, symToStringTag3, getRawTag_default2, objectProto22, nativeObjectToString22, objectToString_default2, nullTag2, undefinedTag2, symToStringTag22, baseGetTag_default2, isObjectLike_default2, symbolTag6, isSymbol_default2, arrayMap_default2, isArray3, isArray_default2, INFINITY5, symbolProto4, symbolToString3, baseToString_default2, reWhitespace2, trimmedEndIndex_default2, reTrimStart2, baseTrim_default2, isObject_default2, NAN2, reIsBadHex2, reIsBinary2, reIsOctal2, freeParseInt2, toNumber_default2, INFINITY22, MAX_INTEGER2, toFinite_default2, toInteger_default2, identity_default5, asyncTag2, funcTag4, genTag3, proxyTag2, isFunction_default2, coreJsData2, coreJsData_default2, maskSrcKey2, isMasked_default2, funcProto4, funcToString4, toSource_default2, reRegExpChar2, reIsHostCtor2, funcProto22, objectProto32, funcToString22, hasOwnProperty22, reIsNative2, baseIsNative_default2, getValue_default2, getNative_default2, WeakMap3, WeakMap_default2, objectCreate2, baseCreate2, baseCreate_default2, apply_default2, noop_default3, copyArray_default2, HOT_COUNT2, HOT_SPAN2, nativeNow2, shortOut_default2, constant_default8, defineProperty2, defineProperty_default2, baseSetToString2, baseSetToString_default2, setToString2, setToString_default2, arrayEach_default2, baseFindIndex_default2, baseIsNaN_default2, strictIndexOf_default2, baseIndexOf_default2, arrayIncludes_default2, MAX_SAFE_INTEGER3, reIsUint2, isIndex_default2, baseAssignValue_default2, eq_default2, objectProto42, hasOwnProperty32, assignValue_default2, copyObject_default2, nativeMax4, overRest_default2, baseRest_default2, MAX_SAFE_INTEGER22, isLength_default2, isArrayLike_default2, isIterateeCall_default2, createAssigner_default2, objectProto52, isPrototype_default2, baseTimes_default2, argsTag5, baseIsArguments_default2, objectProto62, hasOwnProperty42, propertyIsEnumerable3, isArguments3, isArguments_default2, stubFalse_default2, freeExports4, freeModule4, moduleExports4, Buffer22, nativeIsBuffer2, isBuffer4, isBuffer_default2, argsTag22, arrayTag5, boolTag5, dateTag6, errorTag4, funcTag22, mapTag10, numberTag6, objectTag7, regexpTag6, setTag10, stringTag7, weakMapTag4, arrayBufferTag6, dataViewTag7, float32Tag4, float64Tag4, int8Tag4, int16Tag4, int32Tag4, uint8Tag4, uint8ClampedTag4, uint16Tag4, uint32Tag4, typedArrayTags2, baseIsTypedArray_default2, baseUnary_default2, freeExports22, freeModule22, moduleExports22, freeProcess2, nodeUtil2, nodeUtil_default2, nodeIsTypedArray2, isTypedArray4, isTypedArray_default2, objectProto72, hasOwnProperty52, arrayLikeKeys_default2, overArg_default2, nativeKeys2, nativeKeys_default2, objectProto82, hasOwnProperty62, baseKeys_default2, keys_default2, objectProto92, hasOwnProperty72, assign6, assign_default, nativeKeysIn_default2, objectProto102, hasOwnProperty82, baseKeysIn_default2, keysIn_default2, reIsDeepProp2, reIsPlainProp2, isKey_default2, nativeCreate2, nativeCreate_default2, hashClear_default2, hashDelete_default2, HASH_UNDEFINED4, objectProto112, hasOwnProperty92, hashGet_default2, objectProto122, hasOwnProperty102, hashHas_default2, HASH_UNDEFINED22, hashSet_default2, Hash_default2, listCacheClear_default2, assocIndexOf_default2, arrayProto2, splice2, listCacheDelete_default2, listCacheGet_default2, listCacheHas_default2, listCacheSet_default2, ListCache_default2, Map22, Map_default2, mapCacheClear_default2, isKeyable_default2, getMapData_default2, mapCacheDelete_default2, mapCacheGet_default2, mapCacheHas_default2, mapCacheSet_default2, MapCache_default2, FUNC_ERROR_TEXT2, memoize_default2, MAX_MEMOIZE_SIZE2, memoizeCapped_default2, rePropName2, reEscapeChar2, stringToPath2, stringToPath_default2, toString_default2, castPath_default2, INFINITY32, toKey_default2, baseGet_default2, get_default2, arrayPush_default2, spreadableSymbol2, isFlattenable_default2, baseFlatten_default2, flatten_default2, getPrototype2, getPrototype_default2, baseSlice_default, arrayReduce_default2, stackClear_default2, stackDelete_default2, stackGet_default2, stackHas_default2, LARGE_ARRAY_SIZE3, stackSet_default2, Stack_default2, baseAssign_default2, baseAssignIn_default2, freeExports32, freeModule32, moduleExports32, Buffer32, allocUnsafe2, cloneBuffer_default2, arrayFilter_default2, stubArray_default2, objectProto132, propertyIsEnumerable22, nativeGetSymbols3, getSymbols3, getSymbols_default2, copySymbols_default2, nativeGetSymbols22, getSymbolsIn2, getSymbolsIn_default2, copySymbolsIn_default2, baseGetAllKeys_default2, getAllKeys_default2, getAllKeysIn_default2, DataView3, DataView_default2, Promise22, Promise_default2, Set22, Set_default2, mapTag22, objectTag22, promiseTag2, setTag22, weakMapTag22, dataViewTag22, dataViewCtorString2, mapCtorString2, promiseCtorString2, setCtorString2, weakMapCtorString2, getTag3, getTag_default2, objectProto142, hasOwnProperty112, initCloneArray_default2, Uint8Array22, Uint8Array_default2, cloneArrayBuffer_default2, cloneDataView_default2, reFlags2, cloneRegExp_default2, symbolProto22, symbolValueOf3, cloneSymbol_default2, cloneTypedArray_default2, boolTag22, dateTag22, mapTag32, numberTag22, regexpTag22, setTag32, stringTag22, symbolTag22, arrayBufferTag22, dataViewTag32, float32Tag22, float64Tag22, int8Tag22, int16Tag22, int32Tag22, uint8Tag22, uint8ClampedTag22, uint16Tag22, uint32Tag22, initCloneByTag_default2, initCloneObject_default2, mapTag42, baseIsMap_default2, nodeIsMap2, isMap2, isMap_default2, setTag42, baseIsSet_default2, nodeIsSet2, isSet2, isSet_default2, CLONE_DEEP_FLAG3, CLONE_FLAT_FLAG2, CLONE_SYMBOLS_FLAG3, argsTag32, arrayTag22, boolTag32, dateTag32, errorTag22, funcTag32, genTag22, mapTag52, numberTag32, objectTag32, regexpTag32, setTag52, stringTag32, symbolTag32, weakMapTag32, arrayBufferTag32, dataViewTag42, float32Tag32, float64Tag32, int8Tag32, int16Tag32, int32Tag32, uint8Tag32, uint8ClampedTag32, uint16Tag32, uint32Tag32, cloneableTags2, baseClone_default2, CLONE_SYMBOLS_FLAG22, clone_default2, compact_default, HASH_UNDEFINED32, setCacheAdd_default2, setCacheHas_default2, SetCache_default2, arraySome_default2, cacheHas_default2, COMPARE_PARTIAL_FLAG7, COMPARE_UNORDERED_FLAG5, equalArrays_default2, mapToArray_default2, setToArray_default2, COMPARE_PARTIAL_FLAG22, COMPARE_UNORDERED_FLAG22, boolTag42, dateTag42, errorTag32, mapTag62, numberTag42, regexpTag42, setTag62, stringTag42, symbolTag42, arrayBufferTag42, dataViewTag52, symbolProto32, symbolValueOf22, equalByTag_default2, COMPARE_PARTIAL_FLAG32, objectProto152, hasOwnProperty122, equalObjects_default2, COMPARE_PARTIAL_FLAG42, argsTag42, arrayTag32, objectTag42, objectProto162, hasOwnProperty132, baseIsEqualDeep_default2, baseIsEqual_default2, COMPARE_PARTIAL_FLAG52, COMPARE_UNORDERED_FLAG32, baseIsMatch_default2, isStrictComparable_default2, getMatchData_default2, matchesStrictComparable_default2, baseMatches_default2, baseHasIn_default2, hasPath_default2, hasIn_default2, COMPARE_PARTIAL_FLAG62, COMPARE_UNORDERED_FLAG42, baseMatchesProperty_default2, baseProperty_default2, basePropertyDeep_default2, property_default3, baseIteratee_default2, arrayAggregator_default, createBaseFor_default2, baseFor2, baseFor_default2, baseForOwn_default2, createBaseEach_default2, baseEach2, baseEach_default2, baseAggregator_default, createAggregator_default, objectProto172, hasOwnProperty142, defaults4, defaults_default2, isArrayLikeObject_default2, arrayIncludesWith_default2, LARGE_ARRAY_SIZE22, baseDifference_default, difference, difference_default, last_default2, drop_default, dropRight_default, castFunction_default2, forEach_default2, arrayEvery_default, baseEvery_default, every_default, baseFilter_default2, filter_default4, createFind_default2, nativeMax22, findIndex_default2, find3, find_default3, head_default, baseMap_default2, map_default2, flatMap_default, objectProto182, hasOwnProperty152, groupBy, groupBy_default, objectProto192, hasOwnProperty162, baseHas_default2, has_default2, stringTag52, isString_default2, baseValues_default2, values_default2, nativeMax32, includes_default, nativeMax42, indexOf_default, mapTag72, setTag72, objectProto202, hasOwnProperty172, isEmpty_default2, regexpTag52, baseIsRegExp_default, nodeIsRegExp, isRegExp, isRegExp_default, isUndefined_default2, FUNC_ERROR_TEXT22, negate_default, baseSet_default2, basePickBy_default2, pickBy_default, baseReduce_default2, reduce_default2, reject_default, baseSome_default, some_default, INFINITY42, createSet2, createSet_default2, LARGE_ARRAY_SIZE32, baseUniq_default2, uniq_default, AbstractProduction, NonTerminal, Rule, Alternative, Option2, RepetitionMandatory, RepetitionMandatoryWithSeparator, Repetition, RepetitionWithSeparator, Alternation, Terminal, GAstVisitor, RestWalker, IN, ResyncFollowsWalker, regExpAstCache, regExpParser, complementErrorMessage, failedOptimizationPrefixMsg, CharCodeFinder, PATTERN, DEFAULT_MODE, MODES, end_of_input, start_of_input, LineTerminatorOptimizedTester, minOptimizationVal, charCodeToOptimizedIdxMap, tokenShortNameIdx, tokenIdxToClass, defaultLexerErrorProvider, LexerDefinitionErrorType, DEFAULT_LEXER_CONFIG, Lexer2, PARENT, CATEGORIES, LABEL, GROUP, PUSH_MODE, POP_MODE, LONGER_ALT, LINE_BREAKS, START_CHARS_HINT, EOF, defaultParserErrorProvider, defaultGrammarResolverErrorProvider, defaultGrammarValidatorErrorProvider, GastRefResolverVisitor, AbstractNextPossibleTokensWalker, NextAfterTokenWalker, AbstractNextTerminalAfterProductionWalker, NextTerminalAfterManyWalker, NextTerminalAfterManySepWalker, NextTerminalAfterAtLeastOneWalker, NextTerminalAfterAtLeastOneSepWalker, PROD_TYPE, RestDefinitionFinderWalker, InsideDefinitionFinderVisitor, OccurrenceValidationCollector, OrCollector, RepetitionCollector, MISMATCHED_TOKEN_EXCEPTION, NO_VIABLE_ALT_EXCEPTION, EARLY_EXIT_EXCEPTION, NOT_ALL_INPUT_PARSED_EXCEPTION, RECOGNITION_EXCEPTION_NAMES, RecognitionException, MismatchedTokenException, NoViableAltException, NotAllInputParsedException, EarlyExitException, EOF_FOLLOW_KEY, IN_RULE_RECOVERY_EXCEPTION, InRuleRecoveryException, Recoverable, BITS_FOR_METHOD_TYPE, BITS_FOR_OCCURRENCE_IDX, BITS_FOR_ALT_IDX, OR_IDX, OPTION_IDX, MANY_IDX, AT_LEAST_ONE_IDX, MANY_SEP_IDX, AT_LEAST_ONE_SEP_IDX, BITS_START_FOR_ALT_IDX, LLkLookaheadStrategy, LooksAhead, DslMethodsCollectorVisitor, collectorVisitor, NAME, CstVisitorDefinitionError, TreeBuilder, LexerAdapter, RecognizerApi, RecognizerEngine, ErrorHandler, ContentAssist, RECORDING_NULL_OBJECT, HANDLE_SEPARATOR, MAX_METHOD_IDX, RFT, RECORDING_PHASE_TOKEN, RECORDING_PHASE_CSTNODE, GastRecorder, PerformanceTracer, END_OF_FILE, DEFAULT_PARSER_CONFIG, DEFAULT_RULE_CONFIG, ParserDefinitionErrorType, Parser2, EmbeddedActionsParser, arrayMap_default22, listCacheClear_default22, eq_default22, assocIndexOf_default22, arrayProto22, splice22, listCacheDelete_default22, listCacheGet_default22, listCacheHas_default22, listCacheSet_default22, ListCache_default22, stackClear_default22, stackDelete_default22, stackGet_default22, stackHas_default22, freeGlobal22, freeGlobal_default22, freeSelf22, root22, root_default22, Symbol3, Symbol_default22, objectProto21, hasOwnProperty182, nativeObjectToString32, symToStringTag32, getRawTag_default22, objectProto222, nativeObjectToString4, objectToString_default22, nullTag22, undefinedTag22, symToStringTag4, baseGetTag_default22, isObject_default22, asyncTag22, funcTag42, genTag32, proxyTag22, isFunction_default22, coreJsData22, coreJsData_default22, maskSrcKey22, isMasked_default22, funcProto32, funcToString32, toSource_default22, reRegExpChar22, reIsHostCtor22, funcProto42, objectProto23, funcToString42, hasOwnProperty19, reIsNative22, baseIsNative_default22, getValue_default22, getNative_default22, Map3, Map_default22, nativeCreate22, nativeCreate_default22, hashClear_default22, hashDelete_default22, HASH_UNDEFINED42, objectProto24, hasOwnProperty20, hashGet_default22, objectProto25, hasOwnProperty21, hashHas_default22, HASH_UNDEFINED5, hashSet_default22, Hash_default22, mapCacheClear_default22, isKeyable_default22, getMapData_default22, mapCacheDelete_default22, mapCacheGet_default22, mapCacheHas_default22, mapCacheSet_default22, MapCache_default22, LARGE_ARRAY_SIZE4, stackSet_default22, Stack_default22, HASH_UNDEFINED6, setCacheAdd_default22, setCacheHas_default22, SetCache_default22, arraySome_default22, cacheHas_default22, COMPARE_PARTIAL_FLAG72, COMPARE_UNORDERED_FLAG52, equalArrays_default22, Uint8Array3, Uint8Array_default22, mapToArray_default22, setToArray_default22, COMPARE_PARTIAL_FLAG8, COMPARE_UNORDERED_FLAG6, boolTag52, dateTag52, errorTag42, mapTag82, numberTag52, regexpTag62, setTag82, stringTag62, symbolTag52, arrayBufferTag52, dataViewTag62, symbolProto42, symbolValueOf32, equalByTag_default22, arrayPush_default22, isArray22, isArray_default22, baseGetAllKeys_default22, arrayFilter_default22, stubArray_default22, objectProto26, propertyIsEnumerable32, nativeGetSymbols32, getSymbols22, getSymbols_default22, baseTimes_default22, isObjectLike_default22, argsTag52, baseIsArguments_default22, objectProto27, hasOwnProperty222, propertyIsEnumerable4, isArguments22, isArguments_default22, stubFalse_default22, freeExports42, freeModule42, moduleExports42, Buffer4, nativeIsBuffer22, isBuffer22, isBuffer_default22, MAX_SAFE_INTEGER32, reIsUint22, isIndex_default22, MAX_SAFE_INTEGER4, isLength_default22, argsTag6, arrayTag42, boolTag6, dateTag62, errorTag5, funcTag5, mapTag92, numberTag62, objectTag52, regexpTag7, setTag92, stringTag72, weakMapTag42, arrayBufferTag62, dataViewTag72, float32Tag42, float64Tag42, int8Tag42, int16Tag42, int32Tag42, uint8Tag42, uint8ClampedTag42, uint16Tag42, uint32Tag42, typedArrayTags22, baseIsTypedArray_default22, baseUnary_default22, freeExports5, freeModule5, moduleExports5, freeProcess22, nodeUtil22, nodeUtil_default22, nodeIsTypedArray22, isTypedArray22, isTypedArray_default22, objectProto28, hasOwnProperty23, arrayLikeKeys_default22, objectProto29, isPrototype_default22, overArg_default22, nativeKeys22, nativeKeys_default22, objectProto30, hasOwnProperty24, baseKeys_default22, isArrayLike_default22, keys_default22, getAllKeys_default22, COMPARE_PARTIAL_FLAG9, objectProto31, hasOwnProperty25, equalObjects_default22, DataView22, DataView_default22, Promise3, Promise_default22, Set3, Set_default22, WeakMap22, WeakMap_default22, mapTag102, objectTag62, promiseTag22, setTag102, weakMapTag5, dataViewTag8, dataViewCtorString22, mapCtorString22, promiseCtorString22, setCtorString22, weakMapCtorString22, getTag22, getTag_default22, COMPARE_PARTIAL_FLAG10, argsTag7, arrayTag52, objectTag72, objectProto322, hasOwnProperty26, baseIsEqualDeep_default22, baseIsEqual_default22, COMPARE_PARTIAL_FLAG11, COMPARE_UNORDERED_FLAG7, baseIsMatch_default22, isStrictComparable_default22, getMatchData_default22, matchesStrictComparable_default22, baseMatches_default22, symbolTag62, isSymbol_default22, reIsDeepProp22, reIsPlainProp22, isKey_default22, FUNC_ERROR_TEXT3, memoize_default22, MAX_MEMOIZE_SIZE22, memoizeCapped_default22, rePropName22, reEscapeChar22, stringToPath22, stringToPath_default22, INFINITY52, symbolProto5, symbolToString22, baseToString_default22, toString_default22, castPath_default22, INFINITY6, toKey_default22, baseGet_default22, get_default22, baseHasIn_default22, hasPath_default22, hasIn_default22, COMPARE_PARTIAL_FLAG12, COMPARE_UNORDERED_FLAG8, baseMatchesProperty_default22, identity_default22, baseProperty_default22, basePropertyDeep_default22, property_default22, baseIteratee_default22, createBaseFor_default22, baseFor22, baseFor_default22, baseForOwn_default22, createBaseEach_default22, baseEach22, baseEach_default22, baseMap_default22, map_default22, baseFilter_default22, filter_default22, ATN_BASIC, ATN_RULE_START, ATN_PLUS_BLOCK_START, ATN_STAR_BLOCK_START, ATN_RULE_STOP, ATN_BLOCK_END, ATN_STAR_LOOP_BACK, ATN_STAR_LOOP_ENTRY, ATN_PLUS_LOOP_BACK, ATN_LOOP_END, AbstractTransition, AtomTransition, EpsilonTransition, RuleTransition, DFA_ERROR, ATNConfigSet, baseExtremum_default2, baseLt_default2, min_default2, spreadableSymbol22, isFlattenable_default22, baseFlatten_default22, flatMap_default2, baseFindIndex_default22, baseIsNaN_default22, strictIndexOf_default22, baseIndexOf_default22, arrayIncludes_default22, arrayIncludesWith_default22, noop_default22, INFINITY7, createSet22, createSet_default22, LARGE_ARRAY_SIZE5, baseUniq_default22, uniqBy_default, flatten_default22, arrayEach_default22, castFunction_default22, forEach_default22, mapTag11, setTag11, objectProto33, hasOwnProperty27, isEmpty_default22, arrayReduce_default22, baseReduce_default22, reduce_default22, PredicateSet, EMPTY_PREDICATES, LLStarLookaheadStrategy, CstNodeBuilder, AbstractCstNode, LeafCstNodeImpl, CompositeCstNodeImpl, CstNodeContainer, RootCstNodeImpl, DatatypeSymbol, ruleSuffix, withRuleSuffix, AbstractLangiumParser, LangiumParser, AbstractParserErrorMessageProvider, LangiumParserErrorMessageProvider, LangiumCompletionParser, defaultConfig3, ChevrotainWrapper, ProfilerWrapper, DefaultTokenBuilder, DefaultValueConverter, ValueConverter, cancellation_exports, lastTick, globalInterruptionPeriod, OperationCancelled, Deferred, FullTextDocument2, TextDocument2, LIB, URI2, Utils2, UriUtils, UriTrie, DocumentState, DefaultLangiumDocumentFactory, DefaultLangiumDocuments, RefResolving, DefaultLinker, DefaultNameProvider, DefaultReferences, MultiMap, BiMap, DefaultScopeComputation, StreamScope, MapScope, MultiMapScope, EMPTY_SCOPE, DisposableCache, SimpleCache, ContextCache, DocumentCache, WorkspaceCache, DefaultScopeProvider, DefaultJsonSerializer, DefaultServiceRegistry, ValidationCategory, ValidationRegistry, VALIDATE_EACH_NODE, DefaultDocumentValidator, DocumentValidator, DefaultAstNodeDescriptionProvider, DefaultReferenceDescriptionProvider, DefaultAstNodeLocator, event_exports, DefaultConfigurationProvider, import_vscode_languageserver_protocol, Disposable, DefaultDocumentBuilder, DefaultIndexManager, DefaultWorkspaceManager, DefaultLexerErrorMessageProvider, DEFAULT_TOKENIZE_OPTIONS, DefaultLexer, tagRegex, inlineTagRegex, nonWhitespaceRegex, whitespaceEndRegex, JSDocCommentImpl, JSDocTagImpl, JSDocTextImpl, JSDocLineImpl, JSDocDocumentationProvider, DefaultCommentProvider, DefaultAsyncParser, AbstractThreadedAsyncParser, ParserWorker, DefaultWorkspaceLock, DefaultHydrator, Module, isProxy, __requested__, indentationBuilderDefaultOptions, LexingMode, IndentationAwareTokenBuilder, IndentationAwareLexer, utils_exports, EmptyFileSystemProvider, EmptyFileSystem, minimalGrammarModule, minimalSharedGrammarModule, DefaultLangiumProfiler, ProfilingTask, ArchitectureGrammar, CynefinGrammar, EventModeling, GitGraphGrammar, InfoGrammar, PacketGrammar, PieGrammar, RadarGrammar, RailroadAbnfGrammar, RailroadEbnfGrammar, RailroadGrammar, RailroadPegGrammar, TreemapGrammar, TreeViewGrammar, WardleyGrammar, MermaidTerminals, AbnfAlternation, AbnfConcatenation, AbnfElement, AbnfGroup, AbnfNumVal, AbnfOptionalGroup, AbnfPrimary, AbnfRule, AbnfRuleName, AbnfStringLiteral, Accelerator, Alignment, Anchor2, Annotation, Annotations, Architecture, Axis, Branch, Checkout, CherryPicking, ClassDefStatement, Commit, Common, Component, Curve, Cynefin, Deaccelerator, Decorator, Direction, DomainBlock, DomainItem, EbnfChoice, EbnfExceptionPostfix, EbnfGroup, EbnfNonTerminal, EbnfOneOrMorePostfix, EbnfOptional, EbnfOptionalPostfix, EbnfPostfix, EbnfPrimary, EbnfRepetition, EbnfRule, EbnfSequence, EbnfSpecial, EbnfTerm, EbnfTerminal, EbnfZeroOrMorePostfix, Edge, EmDataEntity, EmFrame, EmGwt, EmGwtStatement, EmModelEntity, EmNoteEntity, EmResetFrame, EmTimeFrame, Entry, EventModel, Evolution, EvolutionStage, Evolve, GitGraph, Group2, Info, Item, Junction, Label, Leaf, Link, Merge, Note, Option22, Packet, PacketBlock, PegAny, PegGroup, PegIdentifier, PegLiteral, PegOrderedChoice, PegPrefix, PegPrimary, PegRule, PegSequence, PegSuffix, Pie, PieSection, Pipeline, PipelineComponent, Radar, Railroad, RailroadAbnf, RailroadChoiceExpr, RailroadEbnf, RailroadExpression, RailroadNonTerminalExpr, RailroadOneOrMoreExpr, RailroadOptionalExpr, RailroadPeg, RailroadRule, RailroadSequenceExpr, RailroadSpecialExpr, RailroadTerminalExpr, RailroadZeroOrMoreExpr, Section, Service, Size, Statement, Transition2, Treemap, TreemapRow, TreeNode, TreeView, Wardley, MermaidAstReflection, reflection2, loadedArchitectureGrammarGrammar, ArchitectureGrammarGrammar, loadedCynefinGrammarGrammar, CynefinGrammarGrammar, loadedEventModelingGrammar, EventModelingGrammar, loadedGitGraphGrammarGrammar, GitGraphGrammarGrammar, loadedInfoGrammarGrammar, InfoGrammarGrammar, loadedPacketGrammarGrammar, PacketGrammarGrammar, loadedPieGrammarGrammar, PieGrammarGrammar, loadedRadarGrammarGrammar, RadarGrammarGrammar, loadedRailroadAbnfGrammarGrammar, RailroadAbnfGrammarGrammar, loadedRailroadEbnfGrammarGrammar, RailroadEbnfGrammarGrammar, loadedRailroadGrammarGrammar, RailroadGrammarGrammar, loadedRailroadPegGrammarGrammar, RailroadPegGrammarGrammar, loadedTreemapGrammarGrammar, TreemapGrammarGrammar, loadedTreeViewGrammarGrammar, TreeViewGrammarGrammar, loadedWardleyGrammarGrammar, WardleyGrammarGrammar, ArchitectureGrammarLanguageMetaData, CynefinGrammarLanguageMetaData, EventModelingLanguageMetaData, GitGraphGrammarLanguageMetaData, InfoGrammarLanguageMetaData, PacketGrammarLanguageMetaData, PieGrammarLanguageMetaData, RadarGrammarLanguageMetaData, RailroadAbnfGrammarLanguageMetaData, RailroadEbnfGrammarLanguageMetaData, RailroadGrammarLanguageMetaData, RailroadPegGrammarLanguageMetaData, TreemapGrammarLanguageMetaData, TreeViewGrammarLanguageMetaData, WardleyGrammarLanguageMetaData, MermaidGeneratedSharedModule, ArchitectureGrammarGeneratedModule, CynefinGrammarGeneratedModule, EventModelingGeneratedModule, GitGraphGrammarGeneratedModule, InfoGrammarGeneratedModule, PacketGrammarGeneratedModule, PieGrammarGeneratedModule, RadarGrammarGeneratedModule, RailroadAbnfGrammarGeneratedModule, RailroadEbnfGrammarGeneratedModule, RailroadGrammarGeneratedModule, RailroadPegGrammarGeneratedModule, TreemapGrammarGeneratedModule, TreeViewGrammarGeneratedModule, WardleyGrammarGeneratedModule, accessibilityDescrRegex, accessibilityTitleRegex, titleRegex, rulesRegexes, AbstractMermaidValueConverter, CommonValueConverter, AbstractMermaidTokenBuilder, CommonTokenBuilder;
   var init_chunk_FOHPRMQF = __esm({
     "node_modules/@mermaid-js/parser/dist/chunks/mermaid-parser.core/chunk-FOHPRMQF.mjs"() {
       __create2 = Object.create;
@@ -123389,7 +123642,7 @@ ${JSON.stringify(message, null, 4)}`);
       Symbol22 = root_default2.Symbol;
       Symbol_default2 = Symbol22;
       objectProto20 = Object.prototype;
-      hasOwnProperty17 = objectProto20.hasOwnProperty;
+      hasOwnProperty18 = objectProto20.hasOwnProperty;
       nativeObjectToString3 = objectProto20.toString;
       symToStringTag3 = Symbol_default2 ? Symbol_default2.toStringTag : void 0;
       __name2(getRawTag2, "getRawTag");
@@ -123494,8 +123747,8 @@ ${JSON.stringify(message, null, 4)}`);
         };
       })();
       baseCreate_default2 = baseCreate2;
-      __name2(apply5, "apply");
-      apply_default2 = apply5;
+      __name2(apply4, "apply");
+      apply_default2 = apply4;
       __name2(noop7, "noop");
       noop_default3 = noop7;
       __name2(copyArray4, "copyArray");
@@ -123591,8 +123844,8 @@ ${JSON.stringify(message, null, 4)}`);
       moduleExports4 = freeModule4 && freeModule4.exports === freeExports4;
       Buffer22 = moduleExports4 ? root_default2.Buffer : void 0;
       nativeIsBuffer2 = Buffer22 ? Buffer22.isBuffer : void 0;
-      isBuffer3 = nativeIsBuffer2 || stubFalse_default2;
-      isBuffer_default2 = isBuffer3;
+      isBuffer4 = nativeIsBuffer2 || stubFalse_default2;
+      isBuffer_default2 = isBuffer4;
       argsTag22 = "[object Arguments]";
       arrayTag5 = "[object Array]";
       boolTag5 = "[object Boolean]";
@@ -123988,11 +124241,11 @@ ${JSON.stringify(message, null, 4)}`);
       cloneableTags2 = {};
       cloneableTags2[argsTag32] = cloneableTags2[arrayTag22] = cloneableTags2[arrayBufferTag32] = cloneableTags2[dataViewTag42] = cloneableTags2[boolTag32] = cloneableTags2[dateTag32] = cloneableTags2[float32Tag32] = cloneableTags2[float64Tag32] = cloneableTags2[int8Tag32] = cloneableTags2[int16Tag32] = cloneableTags2[int32Tag32] = cloneableTags2[mapTag52] = cloneableTags2[numberTag32] = cloneableTags2[objectTag32] = cloneableTags2[regexpTag32] = cloneableTags2[setTag52] = cloneableTags2[stringTag32] = cloneableTags2[symbolTag32] = cloneableTags2[uint8Tag32] = cloneableTags2[uint8ClampedTag32] = cloneableTags2[uint16Tag32] = cloneableTags2[uint32Tag32] = true;
       cloneableTags2[errorTag22] = cloneableTags2[funcTag32] = cloneableTags2[weakMapTag32] = false;
-      __name2(baseClone2, "baseClone");
-      baseClone_default2 = baseClone2;
+      __name2(baseClone3, "baseClone");
+      baseClone_default2 = baseClone3;
       CLONE_SYMBOLS_FLAG22 = 4;
-      __name2(clone6, "clone");
-      clone_default2 = clone6;
+      __name2(clone5, "clone");
+      clone_default2 = clone5;
       __name2(compact, "compact");
       compact_default = compact;
       HASH_UNDEFINED32 = "__lodash_hash_undefined__";
@@ -127752,7 +128005,7 @@ Make sure that all grammar rule definitions are done before 'performSelfAnalysis
       Symbol3 = root_default22.Symbol;
       Symbol_default22 = Symbol3;
       objectProto21 = Object.prototype;
-      hasOwnProperty18 = objectProto21.hasOwnProperty;
+      hasOwnProperty182 = objectProto21.hasOwnProperty;
       nativeObjectToString32 = objectProto21.toString;
       symToStringTag32 = Symbol_default22 ? Symbol_default22.toStringTag : void 0;
       __name2(getRawTag22, "getRawTag");
@@ -154772,7 +155025,7 @@ g.classGroup line {
   function getStylesFromDbInfo(dbInfoItem) {
     return dbInfoItem?.styles ?? [];
   }
-  var parser13, stateDiagram_default, DEFAULT_DIAGRAM_DIRECTION, DEFAULT_NESTED_DOC_DIR, STMT_DIRECTION, STMT_STATE, STMT_ROOT, STMT_RELATION, STMT_CLASSDEF, STMT_STYLEDEF, STMT_APPLYCLASS, DEFAULT_STATE_TYPE, DIVIDER_TYPE, G_EDGE_STYLE, G_EDGE_ARROWHEADSTYLE, G_EDGE_LABELPOS, G_EDGE_LABELTYPE, G_EDGE_THICKNESS, SHAPE_STATE, SHAPE_STATE_WITH_DESC, SHAPE_START, SHAPE_END, SHAPE_DIVIDER, SHAPE_GROUP, SHAPE_NOTE, SHAPE_NOTEGROUP, CSS_DIAGRAM, CSS_STATE, CSS_DIAGRAM_STATE, CSS_EDGE, CSS_NOTE, CSS_NOTE_EDGE, CSS_EDGE_NOTE_EDGE, CSS_DIAGRAM_NOTE, CSS_CLUSTER, CSS_DIAGRAM_CLUSTER, CSS_CLUSTER_ALT, CSS_DIAGRAM_CLUSTER_ALT, PARENT2, NOTE, DOMID_STATE, DOMID_TYPE_SPACER, NOTE_ID, PARENT_ID, getDir2, getClasses3, draw13, stateRenderer_v3_unified_default, nodeDb, graphItemCount, setupDoc, getDir22, dataFetcher, reset3, CONSTANTS, newClassesList, newDoc, clone7, StateDB, getStyles12, styles_default10;
+  var parser13, stateDiagram_default, DEFAULT_DIAGRAM_DIRECTION, DEFAULT_NESTED_DOC_DIR, STMT_DIRECTION, STMT_STATE, STMT_ROOT, STMT_RELATION, STMT_CLASSDEF, STMT_STYLEDEF, STMT_APPLYCLASS, DEFAULT_STATE_TYPE, DIVIDER_TYPE, G_EDGE_STYLE, G_EDGE_ARROWHEADSTYLE, G_EDGE_LABELPOS, G_EDGE_LABELTYPE, G_EDGE_THICKNESS, SHAPE_STATE, SHAPE_STATE_WITH_DESC, SHAPE_START, SHAPE_END, SHAPE_DIVIDER, SHAPE_GROUP, SHAPE_NOTE, SHAPE_NOTEGROUP, CSS_DIAGRAM, CSS_STATE, CSS_DIAGRAM_STATE, CSS_EDGE, CSS_NOTE, CSS_NOTE_EDGE, CSS_EDGE_NOTE_EDGE, CSS_DIAGRAM_NOTE, CSS_CLUSTER, CSS_DIAGRAM_CLUSTER, CSS_CLUSTER_ALT, CSS_DIAGRAM_CLUSTER_ALT, PARENT2, NOTE, DOMID_STATE, DOMID_TYPE_SPACER, NOTE_ID, PARENT_ID, getDir2, getClasses3, draw13, stateRenderer_v3_unified_default, nodeDb, graphItemCount, setupDoc, getDir22, dataFetcher, reset3, CONSTANTS, newClassesList, newDoc, clone6, StateDB, getStyles12, styles_default10;
   var init_chunk_IMKFNOWR = __esm({
     "node_modules/mermaid/dist/chunks/mermaid.core/chunk-IMKFNOWR.mjs"() {
       init_chunk_XXDRQBXY();
@@ -156073,7 +156326,7 @@ g.classGroup line {
         states: /* @__PURE__ */ new Map(),
         documents: {}
       }), "newDoc");
-      clone7 = /* @__PURE__ */ __name((o3) => JSON.parse(JSON.stringify(o3)), "clone");
+      clone6 = /* @__PURE__ */ __name((o3) => JSON.parse(JSON.stringify(o3)), "clone");
       StateDB = class {
         constructor(version3) {
           this.version = version3;
@@ -156215,8 +156468,8 @@ g.classGroup line {
           let currentDoc = [];
           for (const stmt of node2.doc) {
             if (stmt.type === DIVIDER_TYPE) {
-              const newNode = clone7(stmt);
-              newNode.doc = clone7(currentDoc);
+              const newNode = clone6(stmt);
+              newNode.doc = clone6(currentDoc);
               doc.push(newNode);
               currentDoc = [];
             } else {
@@ -156228,9 +156481,9 @@ g.classGroup line {
               stmt: STMT_STATE,
               id: generateId(),
               type: "divider",
-              doc: clone7(currentDoc)
+              doc: clone6(currentDoc)
             };
-            doc.push(clone7(newNode));
+            doc.push(clone6(newNode));
             node2.doc = doc;
           }
           node2.doc.forEach((docNode) => this.docTranslator(node2, docNode, true));
@@ -173730,10 +173983,10 @@ ${prefix}${Math.round(value2 * 100) / 100}${suffix}`;
                         var _iteratorError = void 0;
                         try {
                           for (var _iterator = componentResult.nodeIndexes[Symbol.iterator](), _step; !(_iteratorNormalCompletion = (_step = _iterator.next()).done); _iteratorNormalCompletion = true) {
-                            var _ref2 = _step.value;
-                            var _ref22 = _slicedToArray3(_ref2, 2);
-                            var key = _ref22[0];
-                            var value2 = _ref22[1];
+                            var _ref = _step.value;
+                            var _ref2 = _slicedToArray3(_ref, 2);
+                            var key = _ref2[0];
+                            var value2 = _ref2[1];
                             var cyNode = options2.cy.getElementById(key);
                             if (cyNode) {
                               var nodeBB = cyNode.boundingBox();
@@ -197457,13 +197710,13 @@ ${checks.join("\n")}`;
         output2.replaceChildren();
         output2.dataset.status = state4.status;
         if (state4.proposal) {
-          const proposal = document.createElement("section"), apply6 = document.createElement("button");
+          const proposal = document.createElement("section"), apply5 = document.createElement("button");
           proposal.className = "change-proposal";
           proposal.textContent = `proposed \xB7 ${state4.proposal.target} \xB7 ${state4.proposal.targetId || "target unresolved"} \xB7 review before apply`;
-          apply6.type = "button";
-          apply6.textContent = "apply proposed change";
-          apply6.addEventListener("click", () => runChange(state4.proposal.instruction, state4.proposal));
-          proposal.append(apply6);
+          apply5.type = "button";
+          apply5.textContent = "apply proposed change";
+          apply5.addEventListener("click", () => runChange(state4.proposal.instruction, state4.proposal));
+          proposal.append(apply5);
           output2.append(proposal);
         }
         if (!state4.summary && !state4.diff) return;
@@ -198573,7 +198826,7 @@ ${checks.join("\n")}`;
 /*! Bundled license information:
 
 dompurify/dist/purify.es.mjs:
-  (*! @license DOMPurify 3.4.16 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.16/LICENSE *)
+  (*! @license DOMPurify 3.5.2 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.2/LICENSE *)
   (*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE *)
 
 lodash-es/lodash.js:
